@@ -1,0 +1,152 @@
+{
+  "_nota": "DATOS DE EJEMPLO (no son MOF reales de Ítaca). Mismo formato que la API de Dandy (S4_Dandy_API.json).",
+  "areas": [
+    {"id": 1, "nombre": "Marketing", "codigo": "MKT", "tipo": "unidad_negocio", "descripcion": "Unidad de negocio de marketing y comunicación.", "area_padre_id": null, "activo": true, "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 2, "nombre": "Diseño y Contenidos", "codigo": "MKT-DC", "tipo": "area", "descripcion": "Producción gráfica y de contenidos.", "area_padre_id": 1, "activo": true, "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 3, "nombre": "Conversemos", "codigo": "CNV", "tipo": "unidad_negocio", "descripcion": "Unidad de negocio de atención y canales digitales.", "area_padre_id": null, "activo": true, "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 4, "nombre": "Atención al Cliente", "codigo": "CNV-AC", "tipo": "area", "descripcion": "Atención de consultas y reclamos.", "area_padre_id": 3, "activo": true, "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 5, "nombre": "Canales Digitales", "codigo": "CNV-CD", "tipo": "area", "descripcion": "Web y canales de autoservicio.", "area_padre_id": 3, "activo": true, "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"}
+  ],
+  "procesos": [
+    {"id": 1, "codigo": "MAP-MKT-01", "nombre": "Planificación de campañas", "descripcion": "Definición de objetivos, público y calendario de campañas.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 2, "codigo": "MAP-MKT-02", "nombre": "Producción de contenidos", "descripcion": "Redacción, diseño y aprobación de piezas.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 3, "codigo": "MAP-MKT-03", "nombre": "Gestión de redes sociales", "descripcion": "Publicación, moderación y reporte de comunidades.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 4, "codigo": "MAP-CNV-01", "nombre": "Atención de consultas", "descripcion": "Recepción y respuesta de consultas por todos los canales.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 5, "codigo": "MAP-CNV-02", "nombre": "Gestión de reclamos", "descripcion": "Registro, derivación y cierre de reclamos.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"},
+    {"id": 6, "codigo": "MAP-CNV-03", "nombre": "Monitoreo de calidad del servicio", "descripcion": "Evaluación de interacciones y planes de mejora.", "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z"}
+  ],
+  "puestos": [
+    {
+      "id": 1, "codigo": "P0001", "nombre": "Jefe de Marketing", "area_id": 1, "reporta_a_puesto_id": null, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Dirigir la estrategia de marketing de la unidad para posicionar la marca y generar demanda.",
+        "funciones_principales": ["Elaborar el plan anual de marketing", "Aprobar campañas y presupuestos", "Supervisar al equipo de diseño y contenidos", "Reportar indicadores a Gerencia General"],
+        "responsabilidades": ["Cumplimiento del presupuesto de marketing", "Coherencia de la imagen de marca"],
+        "competencias_blandas": ["Liderazgo", "Pensamiento estratégico", "Comunicación efectiva"],
+        "requisitos_minimos": ["Bachiller en Marketing, Comunicación o afines", "4 años liderando equipos de marketing"],
+        "requisitos_deseables": ["Maestría en Marketing Digital", "Experiencia en el sector educación"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 1, "rol": "responsable"}, {"proceso_id": 2, "rol": "participa"}]
+    },
+    {
+      "id": 2, "codigo": "P0002", "nombre": "Analista de Contenidos", "area_id": 2, "reporta_a_puesto_id": 1, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Crear contenidos que comuniquen la propuesta de valor de la marca en todos los canales.",
+        "funciones_principales": ["Redactar textos para web, redes y campañas", "Mantener el calendario editorial", "Medir el rendimiento de los contenidos"],
+        "responsabilidades": ["Calidad y ortografía de las piezas publicadas"],
+        "competencias_blandas": ["Creatividad", "Redacción", "Organización"],
+        "requisitos_minimos": ["Bachiller en Comunicación o Periodismo", "2 años en redacción de contenidos"],
+        "requisitos_deseables": ["Conocimientos de SEO"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 2, "rol": "responsable"}]
+    },
+    {
+      "id": 3, "codigo": "P0003", "nombre": "Community Manager", "area_id": 1, "reporta_a_puesto_id": 1, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Gestionar las comunidades digitales de la marca y su reputación en línea.",
+        "funciones_principales": ["Publicar y programar contenidos en redes sociales", "Responder comentarios y mensajes", "Elaborar el reporte mensual de redes"],
+        "responsabilidades": ["Tiempo de respuesta en redes", "Manejo de crisis de reputación"],
+        "competencias_blandas": ["Empatía", "Trabajo bajo presión", "Comunicación efectiva"],
+        "requisitos_minimos": ["Técnico o bachiller en Comunicación o Marketing", "1 año como community manager"],
+        "requisitos_deseables": ["Certificación en Meta Ads"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 3, "rol": "responsable"}]
+    },
+    {
+      "id": 4, "codigo": "P0004", "nombre": "Diseñador Gráfico", "area_id": 2, "reporta_a_puesto_id": 1, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Diseñar las piezas gráficas de la marca respetando su identidad visual.",
+        "funciones_principales": ["Diseñar piezas para redes, web e impresos", "Adaptar piezas a distintos formatos", "Mantener el banco de recursos gráficos"],
+        "responsabilidades": ["Cumplimiento del manual de marca"],
+        "competencias_blandas": ["Creatividad", "Atención al detalle"],
+        "requisitos_minimos": ["Técnico o bachiller en Diseño Gráfico", "Dominio de Illustrator y Photoshop"],
+        "requisitos_deseables": ["Conocimientos de animación (After Effects)"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 2, "rol": "participa"}]
+    },
+    {
+      "id": 5, "codigo": "P0005", "nombre": "Jefe de Conversemos", "area_id": 3, "reporta_a_puesto_id": null, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Asegurar una atención oportuna y de calidad en todos los canales de la unidad.",
+        "funciones_principales": ["Definir los estándares de atención", "Supervisar a los coordinadores y analistas", "Aprobar mejoras en los canales digitales"],
+        "responsabilidades": ["Indicadores de satisfacción del cliente", "Cumplimiento de plazos de reclamos"],
+        "competencias_blandas": ["Liderazgo", "Orientación al cliente", "Toma de decisiones"],
+        "requisitos_minimos": ["Bachiller en Administración, Psicología o afines", "4 años en áreas de atención al cliente"],
+        "requisitos_deseables": ["Certificación en experiencia del cliente (CX)"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 4, "rol": "responsable"}, {"proceso_id": 6, "rol": "responsable"}]
+    },
+    {
+      "id": 6, "codigo": "P0006", "nombre": "Coordinador de Atención", "area_id": 4, "reporta_a_puesto_id": 5, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Coordinar al equipo de agentes para cumplir los niveles de servicio.",
+        "funciones_principales": ["Programar turnos de los agentes", "Atender casos escalados", "Hacer seguimiento a los reclamos abiertos"],
+        "responsabilidades": ["Nivel de servicio diario", "Capacitación de nuevos agentes"],
+        "competencias_blandas": ["Organización", "Comunicación efectiva", "Resolución de conflictos"],
+        "requisitos_minimos": ["Técnico o bachiller en Administración", "2 años en atención al cliente"],
+        "requisitos_deseables": ["Experiencia coordinando equipos"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 4, "rol": "participa"}, {"proceso_id": 5, "rol": "responsable"}]
+    },
+    {
+      "id": 7, "codigo": "P0007", "nombre": "Diseñador Web", "area_id": 5, "reporta_a_puesto_id": 5, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Diseñar y mantener la experiencia de los canales web de autoservicio.",
+        "funciones_principales": ["Diseñar interfaces web y formularios de contacto", "Actualizar el contenido del sitio", "Proponer mejoras de usabilidad"],
+        "responsabilidades": ["Disponibilidad y consistencia visual del sitio"],
+        "competencias_blandas": ["Creatividad", "Trabajo en equipo"],
+        "requisitos_minimos": ["Técnico o bachiller en Diseño o Computación", "Dominio de Figma y HTML/CSS"],
+        "requisitos_deseables": ["Conocimientos de accesibilidad web"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": []
+    },
+    {
+      "id": 8, "codigo": "P0008", "nombre": "Agente de Atención", "area_id": 4, "reporta_a_puesto_id": 6, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Resolver las consultas de los clientes en el primer contacto.",
+        "funciones_principales": ["Atender consultas por teléfono, chat y correo", "Registrar cada atención en el sistema", "Derivar los reclamos al coordinador"],
+        "responsabilidades": ["Calidad de la información brindada"],
+        "competencias_blandas": ["Empatía", "Escucha activa", "Paciencia"],
+        "requisitos_minimos": ["Secundaria completa", "6 meses en atención al cliente"],
+        "requisitos_deseables": ["Estudios técnicos en curso"],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 4, "rol": "participa"}]
+    },
+    {
+      "id": 9, "codigo": "P0009", "nombre": "Agente de Soporte", "area_id": 4, "reporta_a_puesto_id": 6, "estado": "inactivo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": {
+        "mision": "Brindar soporte a los clientes en el uso de los canales digitales.",
+        "funciones_principales": ["Guiar a los clientes en el uso de la web y la app", "Reportar incidencias técnicas"],
+        "responsabilidades": [],
+        "competencias_blandas": ["Paciencia", "Orientación al cliente"],
+        "requisitos_minimos": ["Secundaria completa", "Manejo básico de herramientas digitales"],
+        "requisitos_deseables": [],
+        "version": 1, "updated_at": "2026-12-01T15:00:00Z"
+      },
+      "procesos": [{"proceso_id": 4, "rol": "participa"}]
+    },
+    {
+      "id": 10, "codigo": "P0010", "nombre": "Analista de Calidad", "area_id": 4, "reporta_a_puesto_id": 5, "estado": "activo",
+      "created_at": "2026-12-01T15:00:00Z", "updated_at": "2026-12-01T15:00:00Z",
+      "mof": null,
+      "procesos": []
+    }
+  ]
+}
