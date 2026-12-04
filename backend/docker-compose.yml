@@ -1,0 +1,15 @@
+# Base de datos local para desarrollo: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: itaca
+      POSTGRES_PASSWORD: itaca
+      POSTGRES_DB: itaca
+    ports:
+      - "5432:5432"
+    volumes:
+      - itaca_pg:/var/lib/postgresql/data
+
+volumes:
+  itaca_pg:
