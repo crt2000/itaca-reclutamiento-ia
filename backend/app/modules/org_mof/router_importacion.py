@@ -7,11 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
-from app.core.tenant import get_tenant_id, get_user_id
+from app.core.tenant import get_tenant_id, get_user_id, org_access
 from app.modules.org_mof import import_export as ie
 from app.modules.org_mof.schemas import LoteOut
 
-router = APIRouter(prefix="/org", tags=["Importación y exportación"])
+router = APIRouter(prefix="/org", tags=["Importación y exportación"], dependencies=[Depends(org_access)])
 
 MIME = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

@@ -1,46 +1,23 @@
 # Backend · HUB Ítaca
 
-FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (según la propuesta v4.1, sección 10).
-Monolito modular: cada dominio vive en `app/modules/<modulo>/` con modelos, schemas, repositorio, servicio y router.
+FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL + Redis. Monolito modular: `app/modules/org_mof` y `app/modules/auth_tenant`.
 
-| Módulo | Responsable | Estado |
-|---|---|---|
-| `org_mof` (áreas, puestos, MOF, MAPRO, importación/exportación) | Dandy | listo (Sem. 4 y 5) |
-| `auth_tenant` (login JWT, roles, empresas) | Diego | en otra rama |
+## Desarrollo local (Python 3.12)
 
-## Ejecutar en local
+1. Crear/activar `.venv` e instalar `requirements-dev.txt`. Copiar `.env.example` a `.env` solo si no existe.
+2. Configurar `DATABASE_URL` y `POSTGRES_PORT` coherentes; generar `JWT_SECRET` aleatorio de al menos 32 bytes (por ejemplo, `python -c "import secrets; print(secrets.token_urlsafe(48))"`, no publicar la salida). Establecer `DEMO_MODE=true` solo localmente.
+3. `docker compose up -d postgres redis`.
+4. `alembic upgrade heads` (hacer backup antes si hay datos); la cadena es `org_mof_0001 → auth_tenant_0001 → org_audit_0001`. La migración conserva datos previos del tenant demo y se detiene si hay UUID históricos sin mapeo.
+5. `python -m app.modules.auth_tenant.bootstrap --demo` (crea dos empresas, cuentas y credenciales aleatorias en `.local_demo_credentials.json`, ignorado por Git; conserva el seed A existente).
+6. `python -m pytest -v`; `uvicorn app.main:app --reload`; http://127.0.0.1:8000/docs.
+7. En otra terminal desde `backend`: `python scripts/demo_entregables.py` y `python scripts/exportar_openapi_auth.py`.
 
-Requiere Python 3.12. En PowerShell, desde `backend/`:
+`app.seed` se reserva para datos de demostración; el tenant debe existir. No usar `--reset` en una base con datos reales. El generador de entregables históricos de org_mof ahora usa tokens reales efímeros, no `X-Tenant-ID`; no sobrescribir archivos históricos sin coordinar con Dandy.
 
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements-dev.txt
-copy .env.example .env
-```
+## Integración y seguridad
 
-Base de datos: con Docker, `docker compose up -d` levanta PostgreSQL (usuario/clave `itaca`). Sin Docker, poner en `.env` `DATABASE_URL=sqlite:///./itaca_dev.db`.
-
-```powershell
-alembic upgrade heads
-python -m app.seed
-uvicorn app.main:app --reload
-```
-
-- Documentación interactiva (Swagger): http://localhost:8000/docs
-- Contrato con ejemplos JSON: [`docs/org_mof/CONTRATO_API.md`](../docs/org_mof/CONTRATO_API.md)
-- Pruebas: `pytest`
-- Regenerar los archivos de `entregas/`: `python scripts/generar_entregables.py`
-
-## Multiempresa
-
-- Todas las tablas llevan `tenant_id` y todas las consultas filtran por él.
-- Las relaciones usan claves foráneas compuestas `(tenant_id, id)`: la base de datos rechaza que un registro de una empresa apunte a uno de otra.
-- **Mientras no exista el login**, `app/core/tenant.py` devuelve un tenant de prueba fijo (`DEV_TENANT_ID`). En desarrollo se puede enviar `X-Tenant-ID` para simular otra empresa (`ALLOW_TENANT_HEADER=true`; en producción `false`).
-
-## Integración con `auth_tenant` (Diego)
-
-1. En `app/core/tenant.py`, reemplazar `get_tenant_id` y `get_user_id` para que lean `tenant_id` y `user_id` del JWT. Ningún otro archivo de `org_mof` cambia.
-2. Migraciones: la de este módulo tiene `branch_labels=("org_mof",)`. Si las migraciones de Diego crean otra raíz, ejecutar `alembic merge heads -m "integrar auth y org"`. Después se puede añadir la FK de `tenant_id` hacia `tenants.id`.
-3. Auditoría (Sem. 5): todas las altas, ediciones y bajas de áreas y puestos pasan por `app/modules/org_mof/service.py` (y la importación por `import_export._aplicar`). Ahí se registra cada cambio antes del `commit`.
-4. Permisos por rol: proteger los routers de `org_mof` con la dependencia de roles cuando exista (GTH mantiene organigrama, MOF y MAPRO según la propuesta).
+- Bearer JWT y sesión revocable; `X-Tenant-ID` ya no determina empresa. `tenant_id` de la identidad autenticada, filtros de repositorio, defensa ORM y FKs compuestas. Catálogos globales y operación de Superadmin son excepciones explícitas.
+- `docs/auth_tenant/IMPLEMENTACION.md`: contrato complementario, supuestos, permisos, activación, migraciones y límites. `entregas/S3_Diego_*`, `entregas/S5_Diego_*`: documentación entregable.
+- La matriz es propuesta para GDH. Validación por unidad asignada; el frontend debe usar los nuevos endpoints de estado y validación.
+- DEMO_MODE nunca en producción. Para cuentas iniciales reales, configuración de secretos/SMTP y `python -m app.modules.auth_tenant.bootstrap --production` (correos institucionales autorizados). No enviar credenciales por chat ni subir `.env`, buzón local o tokens al repo.
+- Swagger / OpenAPI: `http://127.0.0.1:8000/docs`, `/openapi.json`. Prueba de salud: `/health`.
