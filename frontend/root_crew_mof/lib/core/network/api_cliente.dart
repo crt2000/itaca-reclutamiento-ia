@@ -1,0 +1,58 @@
+import 'dart:typed_data';
+
+/// Lo que los repositorios necesitan para hablar con el backend.
+///
+/// Lo implementan:
+///  - [HttpCliente]: el backend real (FastAPI).
+///  - `MockServidor`: el mismo contrato en memoria (datos de ejemplo).
+///
+/// Las respuestas son el JSON tal cual (Map / List). Los errores llegan como
+/// `ApiException` con el código HTTP.
+abstract interface class ApiCliente {
+  Future<dynamic> get(String ruta, {Map<String, dynamic>? query});
+
+  Future<dynamic> post(String ruta, {Object? body});
+
+  Future<dynamic> patch(String ruta, {Object? body});
+
+  Future<dynamic> put(String ruta, {Object? body});
+
+  Future<void> delete(String ruta);
+
+  Future<dynamic> subirArchivo(
+    String ruta, {
+    required String nombreArchivo,
+    required Uint8List bytes,
+    String campo = 'archivo',
+  });
+
+  Future<Uint8List> descargar(String ruta, {Map<String, dynamic>? query});
+}
+
+/// Rutas de la API (prefijo /api/v1, igual que el backend de Dandy).
+class Rutas {
+  Rutas._();
+
+  static const base = '/api/v1';
+
+  // auth_tenant (contrato propuesto a Diego: docs/auth_tenant/CONTRATO_API_FRONT.md)
+  static const login = '$base/auth/login';
+  static const refresh = '$base/auth/refresh';
+  static const logout = '$base/auth/logout';
+  static const empresas = '$base/tenants';
+  static String empresa(String id) => '$empresas/$id';
+  static String administrador(String empresaId) => '${empresa(empresaId)}/administrador';
+  static String licencia(String empresaId) => '${empresa(empresaId)}/licencia';
+  static const usuarios = '$base/usuarios';
+  static String usuario(String id) => '$usuarios/$id';
+
+  // org_mof · importación/exportación (Dandy, ya implementado)
+  static const plantilla = '$base/org/importacion/plantilla';
+  static const vistaPrevia = '$base/org/importacion/vista-previa';
+  static String lote(String id) => '$base/org/importacion/$id';
+  static String confirmarLote(String id) => '${lote(id)}/confirmar';
+  static const exportacion = '$base/org/exportacion';
+
+  // org_chart · auditoría (contrato propuesto a Diego)
+  static const auditoria = '$base/org/auditoria';
+}

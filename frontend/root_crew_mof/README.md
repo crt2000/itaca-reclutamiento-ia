@@ -1,3 +1,103 @@
+# HUB Ítaca · App Flutter (Root Crew Code)
+
+| Parte | Responsable | Sección |
+|---|---|---|
+| Acceso multiempresa, menú por rol, panel Superadmin, usuarios, importación/exportación y auditoría (Sem. 3 y 5) | Isabel | [App completa](#app-completa-isabel--semanas-3-y-5) |
+| Perfiles de puesto y ficha MOF (Sem. 4) | Dayana | [Perfiles de puesto](#org_chart--parte-1-semana-4-perfiles-de-puesto-y-ficha-mof) |
+| Organigrama interactivo (Sem. 5) | Edu | Pendiente de integrar: la opción "Organigrama" del menú ya existe |
+
+## App completa (Isabel · Semanas 3 y 5)
+
+`main.dart` abre el **login**; después cada usuario ve **solo las secciones de su rol**. La pantalla de puestos de
+Dayana quedó dentro del menú sin cambios.
+
+### Ejecutar (Windows, PowerShell)
+
+```powershell
+cd frontend
+oot_crew_mof
+flutter pub get
+flutter run -d chrome          # o: flutter run -d edge
+```
+
+Con datos de ejemplo no hace falta backend. En el login, abre **"Usuarios de prueba"** y toca uno para rellenar el
+formulario. Contraseña de todos: `Itaca.Demo2026`.
+
+| Rol | Correo | Empresa |
+|---|---|---|
+| Superadmin | `superadmin@itaca.test` (y `equipo@rootcrew.test`) | Ítaca · Plataforma |
+| Admin de Empresa | `admin@grupoitaca.test` | Grupo Ítaca |
+| Gerente de Unidad | `gerente@grupoitaca.test` | Grupo Ítaca |
+| Analista GDH | `analista@grupoitaca.test` | Grupo Ítaca |
+| Postulante | `postulante@grupoitaca.test` | Grupo Ítaca |
+| Admin / Gerente / Analista | `admin@`, `gerente@`, `analista@andinaretail.test` | Andina Retail (2.ª empresa) |
+| Usuario desactivado | `rosa.quispe@grupoitaca.test` | Grupo Ítaca (debe ser rechazado) |
+
+**Demo de aislamiento:** entra como `admin@grupoitaca.test` y luego como `admin@andinaretail.test`: cada uno ve sus
+propios usuarios, puestos e historial.
+
+### Modos (`--dart-define`)
+
+| Modo | Comando | Para qué |
+|---|---|---|
+| Todo de ejemplo (por defecto) | `flutter run -d chrome` | Demo sin backend |
+| Login de ejemplo + datos reales de Dandy | `flutter run -d chrome --dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=true` | Probar puestos e importación con el backend real **mientras no esté el login de Diego** |
+| Todo real | `flutter run -d chrome --dart-define=USE_MOCK=false` | Cuando exista la API de Diego |
+| Sesión corta (probar "sesión vencida") | `flutter run -d chrome --dart-define=MOCK_TOKEN_SEGUNDOS=20 --dart-define=MOCK_SESION_SEGUNDOS=60` | A los 60 s vuelve al login con el aviso |
+
+- `API_BASE_URL` (por defecto `http://localhost:8000`) apunta al backend. En modo mixto, cada empresa de ejemplo usa
+  su `tenant_id` real (`1111…` Grupo Ítaca, `2222…` Andina Retail): siembra ambas con
+  `python -m app.seed` y `python -m app.seed --tenant 22222222-2222-2222-2222-222222222222`.
+- Seguridad: el token vive **solo en memoria** (no en el navegador); se renueva solo antes de vencer y, si el
+  servidor responde 401, la app vuelve al login con el aviso "Tu sesión venció".
+
+### Qué incluye
+
+| Requisito del plan | Dónde está |
+|---|---|
+| Navegación responsive: menú lateral (escritorio/tablet) y barra inferior con "Más" (celular), por rol | `lib/features/shell/app_shell.dart` |
+| Login con errores claros (credenciales, usuario desactivado, sin conexión, sesión vencida) y cierre de sesión | `lib/features/auth_tenant/presentation/pages/login_page.dart`, `sesion_controller.dart` |
+| Panel Superadmin: empresas, crear empresa, asignar administrador, ver/registrar licencia | `lib/features/auth_tenant/presentation/pages/empresas_page.dart` |
+| Usuarios y roles: crear, asignar uno de los roles, activar/desactivar | `lib/features/auth_tenant/presentation/pages/usuarios_page.dart` |
+| Importación con plantilla, vista previa con errores por fila, confirmación todo o nada y exportación | `lib/features/org_import_export/` (API real de Dandy) |
+| Historial de auditoría con filtros (usuario, entidad, acción, fechas) | `lib/features/audit/` |
+| Matriz de permisos por rol (propuesta) | `lib/features/auth_tenant/domain/entities/rol.dart` |
+| Contrato de API para Diego | [`docs/auth_tenant/CONTRATO_API_FRONT.md`](../../docs/auth_tenant/CONTRATO_API_FRONT.md) |
+| Backend simulado (tokens, permisos 403, aislamiento 404) | `lib/mock_backend/` y `assets/mock/hub_mock.json` |
+
+```
+lib/
+├── main.dart              arranca HubItacaApp (login + menú)
+├── app/                   entorno (mock o API real) y app raíz
+├── core/                  red (ApiCliente, errores), archivos, widgets comunes
+├── mock_backend/          backend simulado para trabajar sin servidor
+└── features/
+    ├── auth_tenant/       login, sesión, empresas, usuarios, roles
+    ├── shell/             menú por rol
+    ├── org_chart/         perfiles de puesto (Dayana)
+    ├── org_import_export/ importar y exportar (API de Dandy)
+    └── audit/             historial de cambios
+```
+
+### Pruebas
+
+```powershell
+flutter analyze
+flutter test
+```
+Cubren login, permisos por rol, aislamiento entre empresas, licencia, renovación y vencimiento de sesión,
+importación con errores y auditoría (incluye que editar un puesto queda registrado con el usuario).
+
+### Pendiente
+
+- Conectar el login real cuando Diego publique su API (contrato en `docs/auth_tenant/CONTRATO_API_FRONT.md`).
+- Integrar el organigrama de Edu en la opción "Organigrama" (`destinosPara` en `app_shell.dart`).
+- Validar la matriz de permisos con los supervisores de Ítaca.
+- En modo ejemplo, la vista previa de importación no lee el Excel: devuelve la respuesta real que dio el backend de
+  Dandy para sus archivos de prueba. Con `USE_MOCK=false` se valida el archivo de verdad.
+
+---
+
 # org_chart · Parte 1 (Semana 4): Perfiles de puesto y ficha MOF
 
 **Responsable:** Dayana (Frontend Flutter) · **Equipo:** Root Crew Code · **Reto 8 Ítaca HackTeam**
@@ -55,17 +155,20 @@ no reemplaza el código de `lib/` ni de `test/`.
 
 ### 3. Ejecutar
 
+Ahora la app abre primero el login (ver [App completa](#app-completa-isabel--semanas-3-y-5)); entra con
+`analista@grupoitaca.test` / `Itaca.Demo2026` para llegar a esta pantalla.
+
 ```bash
 # Con datos de ejemplo (no necesita backend)
 flutter run -d linux
 # o en el navegador
 flutter run -d chrome
 
-# Con la API real de Dandy (backend corriendo en localhost:8000)
-flutter run -d linux --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://localhost:8000
-# Simular otra empresa (prueba de aislamiento)
-flutter run -d linux --dart-define=USE_MOCK=false --dart-define=TENANT_ID=22222222-2222-2222-2222-222222222222
+# Con la API real de Dandy (backend corriendo en localhost:8000) y login de ejemplo
+flutter run -d linux --dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=true --dart-define=API_BASE_URL=http://localhost:8000
+# Otra empresa (prueba de aislamiento): entra con admin@andinaretail.test (tenant 2222…)
 ```
+La empresa ahora sale de la sesión iniciada; `TENANT_ID` ya no se usa en la app completa.
 Notas:
 - En un emulador Android, `localhost` del PC es `http://10.0.2.2:8000`.
 - En el navegador (`-d chrome`) contra la API real, el backend necesita CORS habilitado; si falla, usa `-d linux`.
@@ -93,8 +196,7 @@ Los errores 404 / 409 / 422 del backend se muestran en pantalla con el mensaje `
 - Ajustar campos del formulario según las respuestas de los supervisores (`S4_Dandy_MOF_pendientes.md`):
   nivel de competencias, requisitos por tipo, condiciones del puesto, etc.
 - Reemplazar `core/theme/app_theme.dart` por el Design System de la Semana 2 si ya existe.
-- Integrar en el shell de navegación de Isabel: la entrada es `PuestosPage(repositorio: ...)`
-  y el repositorio sale de `OrgChartModule.crearRepositorio(config)`.
+- ~~Integrar en el shell de navegación de Isabel~~ Hecho: `PuestosPage` está en la opción "Puestos" del menú.
 
 ## Datos de ejemplo
 

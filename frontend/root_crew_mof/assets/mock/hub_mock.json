@@ -1,0 +1,74 @@
+{
+  "_nota": "DATOS DE EJEMPLO para auth_tenant y auditoría (no son datos reales de Ítaca). Mismo formato que el contrato docs/auth_tenant/CONTRATO_API_FRONT.md. Todos los usuarios usan la contraseña de 'password_demo'.",
+  "password_demo": "Itaca.Demo2026",
+  "empresas": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "nombre": "Ítaca · Plataforma",
+      "ruc": "20100000001",
+      "plataforma": true,
+      "activa": true,
+      "licencia": null,
+      "created_at": "2026-11-01T14:00:00Z"
+    },
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "nombre": "Grupo Ítaca",
+      "ruc": "20601234567",
+      "activa": true,
+      "licencia": {"plan": "profesional", "max_usuarios": 25, "inicio": "2026-01-01", "fin": "2027-12-31"},
+      "created_at": "2026-11-15T14:00:00Z"
+    },
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "nombre": "Andina Retail",
+      "ruc": "20509876543",
+      "activa": true,
+      "licencia": {"plan": "basico", "max_usuarios": 5, "inicio": "2026-03-01", "fin": "2026-12-20"},
+      "created_at": "2026-11-20T14:00:00Z"
+    },
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "nombre": "Constructora Sur",
+      "ruc": "20456789012",
+      "activa": true,
+      "licencia": null,
+      "created_at": "2026-12-02T14:00:00Z"
+    }
+  ],
+  "usuarios": [
+    {"id": "u-sa-01", "nombre": "Superadmin Ítaca", "email": "superadmin@itaca.test", "rol": "superadmin", "tenant_id": "00000000-0000-0000-0000-000000000000", "activo": true},
+    {"id": "u-sa-02", "nombre": "Equipo Root Crew (pruebas)", "email": "equipo@rootcrew.test", "rol": "superadmin", "tenant_id": "00000000-0000-0000-0000-000000000000", "activo": true},
+
+    {"id": "u-a-01", "nombre": "Carla Mendoza", "email": "admin@grupoitaca.test", "rol": "admin_empresa", "tenant_id": "11111111-1111-1111-1111-111111111111", "activo": true},
+    {"id": "u-a-02", "nombre": "Jorge Salazar", "email": "gerente@grupoitaca.test", "rol": "gerente_unidad", "tenant_id": "11111111-1111-1111-1111-111111111111", "activo": true},
+    {"id": "u-a-03", "nombre": "Lucía Paredes", "email": "analista@grupoitaca.test", "rol": "analista_gdh", "tenant_id": "11111111-1111-1111-1111-111111111111", "activo": true},
+    {"id": "u-a-04", "nombre": "Miguel Rojas", "email": "postulante@grupoitaca.test", "rol": "postulante", "tenant_id": "11111111-1111-1111-1111-111111111111", "activo": true},
+    {"id": "u-a-05", "nombre": "Rosa Quispe", "email": "rosa.quispe@grupoitaca.test", "rol": "analista_gdh", "tenant_id": "11111111-1111-1111-1111-111111111111", "activo": false},
+
+    {"id": "u-b-01", "nombre": "Pedro Huamán", "email": "admin@andinaretail.test", "rol": "admin_empresa", "tenant_id": "22222222-2222-2222-2222-222222222222", "activo": true},
+    {"id": "u-b-02", "nombre": "Sofía Vargas", "email": "gerente@andinaretail.test", "rol": "gerente_unidad", "tenant_id": "22222222-2222-2222-2222-222222222222", "activo": true},
+    {"id": "u-b-03", "nombre": "Renato Flores", "email": "analista@andinaretail.test", "rol": "analista_gdh", "tenant_id": "22222222-2222-2222-2222-222222222222", "activo": true}
+  ],
+  "auditoria": [
+    {"id": "a-001", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-01T15:05:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "crear", "entidad": "area", "entidad_id": "1", "entidad_nombre": "Marketing", "campo": null, "valor_anterior": null, "valor_nuevo": "Marketing"},
+    {"id": "a-002", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-01T15:07:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "crear", "entidad": "area", "entidad_id": "3", "entidad_nombre": "Conversemos", "campo": null, "valor_anterior": null, "valor_nuevo": "Conversemos"},
+    {"id": "a-003", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-01T15:20:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "crear", "entidad": "puesto", "entidad_id": "1", "entidad_nombre": "Jefe de Marketing", "campo": null, "valor_anterior": null, "valor_nuevo": "Jefe de Marketing"},
+    {"id": "a-004", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-01T15:31:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "crear", "entidad": "puesto", "entidad_id": "5", "entidad_nombre": "Jefe de Conversemos", "campo": null, "valor_anterior": null, "valor_nuevo": "Jefe de Conversemos"},
+    {"id": "a-005", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-02T09:12:00Z", "usuario": {"id": "u-a-01", "nombre": "Carla Mendoza"}, "accion": "editar", "entidad": "puesto", "entidad_id": "3", "entidad_nombre": "Community Manager", "campo": "reporta_a", "valor_anterior": "Analista de Contenidos", "valor_nuevo": "Jefe de Marketing"},
+    {"id": "a-006", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-02T09:40:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "puesto", "entidad_id": "2", "entidad_nombre": "Analista de Contenidos", "campo": "nombre", "valor_anterior": "Redactor de Contenidos", "valor_nuevo": "Analista de Contenidos"},
+    {"id": "a-007", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-02T10:05:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "puesto", "entidad_id": "8", "entidad_nombre": "Agente de Atención", "campo": "funciones_principales", "valor_anterior": "Responder consultas", "valor_nuevo": "Responder consultas por chat y teléfono; Registrar casos en el CRM"},
+    {"id": "a-008", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-02T11:18:00Z", "usuario": {"id": "u-a-01", "nombre": "Carla Mendoza"}, "accion": "editar", "entidad": "area", "entidad_id": "5", "entidad_nombre": "Canales Digitales", "campo": "area_padre", "valor_anterior": "Marketing", "valor_nuevo": "Conversemos"},
+    {"id": "a-009", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-02T16:44:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "eliminar", "entidad": "puesto", "entidad_id": "11", "entidad_nombre": "Practicante de Marketing", "campo": null, "valor_anterior": "Practicante de Marketing", "valor_nuevo": null},
+    {"id": "a-010", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-03T08:55:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "puesto", "entidad_id": "10", "entidad_nombre": "Analista de Calidad", "campo": "estado", "valor_anterior": "Activo", "valor_nuevo": "Inactivo"},
+    {"id": "a-011", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-03T09:02:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "puesto", "entidad_id": "10", "entidad_nombre": "Analista de Calidad", "campo": "estado", "valor_anterior": "Inactivo", "valor_nuevo": "Activo"},
+    {"id": "a-012", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-03T12:30:00Z", "usuario": {"id": "u-a-01", "nombre": "Carla Mendoza"}, "accion": "editar", "entidad": "puesto", "entidad_id": "6", "entidad_nombre": "Coordinador de Atención", "campo": "requisitos_minimos", "valor_anterior": "Bachiller; 1 año de experiencia", "valor_nuevo": "Bachiller; 2 años coordinando equipos"},
+    {"id": "a-013", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-03T17:10:00Z", "usuario": {"id": "u-a-02", "nombre": "Jorge Salazar"}, "accion": "validar", "entidad": "organigrama", "entidad_id": "org", "entidad_nombre": "Organigrama Grupo Ítaca", "campo": "estado", "valor_anterior": "borrador", "valor_nuevo": "validado"},
+    {"id": "a-014", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-04T10:22:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "puesto", "entidad_id": "4", "entidad_nombre": "Diseñador Gráfico", "campo": "competencias_blandas", "valor_anterior": "Creatividad", "valor_nuevo": "Creatividad; Trabajo en equipo"},
+    {"id": "a-015", "tenant_id": "11111111-1111-1111-1111-111111111111", "fecha": "2026-12-04T10:22:00Z", "usuario": {"id": "u-a-03", "nombre": "Lucía Paredes"}, "accion": "editar", "entidad": "organigrama", "entidad_id": "org", "entidad_nombre": "Organigrama Grupo Ítaca", "campo": "estado", "valor_anterior": "validado", "valor_nuevo": "borrador"},
+
+    {"id": "b-001", "tenant_id": "22222222-2222-2222-2222-222222222222", "fecha": "2026-12-02T14:00:00Z", "usuario": {"id": "u-b-03", "nombre": "Renato Flores"}, "accion": "crear", "entidad": "area", "entidad_id": "1", "entidad_nombre": "Tiendas", "campo": null, "valor_anterior": null, "valor_nuevo": "Tiendas"},
+    {"id": "b-002", "tenant_id": "22222222-2222-2222-2222-222222222222", "fecha": "2026-12-02T14:10:00Z", "usuario": {"id": "u-b-03", "nombre": "Renato Flores"}, "accion": "crear", "entidad": "puesto", "entidad_id": "1", "entidad_nombre": "Jefe de Tienda", "campo": null, "valor_anterior": null, "valor_nuevo": "Jefe de Tienda"},
+    {"id": "b-003", "tenant_id": "22222222-2222-2222-2222-222222222222", "fecha": "2026-12-03T09:30:00Z", "usuario": {"id": "u-b-01", "nombre": "Pedro Huamán"}, "accion": "editar", "entidad": "puesto", "entidad_id": "2", "entidad_nombre": "Vendedor de Piso", "campo": "reporta_a", "valor_anterior": null, "valor_nuevo": "Jefe de Tienda"}
+  ]
+}

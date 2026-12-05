@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'core/config/app_config.dart';
+import 'app/entorno.dart';
+import 'app/hub_app.dart';
 import 'core/theme/app_theme.dart';
 import 'features/org_chart/domain/repositories/org_chart_repository.dart';
-import 'features/org_chart/org_chart_module.dart';
 import 'features/org_chart/presentation/pages/puestos_page.dart';
 
+/// Arranca la app completa (login + menú por rol). Ver lib/app/entorno.dart
+/// para las opciones de `--dart-define` (USE_MOCK, API_BASE_URL, ...).
 void main() {
-  final config = AppConfig.desdeEntorno();
-  runApp(
-    RootCrewMofApp(
-      repositorio: OrgChartModule.crearRepositorio(config),
-      modoEjemplo: config.usarMock,
-    ),
-  );
+  runApp(HubItacaApp(entorno: Entorno.desdeEntorno()));
 }
 
+/// Solo el módulo de perfiles de puesto, sin login (versión de la Semana 4).
+/// Lo usan las pruebas de Dayana (test/widget_test.dart).
 class RootCrewMofApp extends StatelessWidget {
   const RootCrewMofApp({
     super.key,
