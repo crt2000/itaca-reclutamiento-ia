@@ -4,7 +4,7 @@
 |---|---|---|
 | Acceso multiempresa, menú por rol, panel Superadmin, usuarios, importación/exportación y auditoría (Sem. 3 y 5) | Isabel | [App completa](#app-completa-isabel--semanas-3-y-5) |
 | Perfiles de puesto y ficha MOF (Sem. 4) | Dayana | [Perfiles de puesto](#org_chart--parte-1-semana-4-perfiles-de-puesto-y-ficha-mof) |
-| Organigrama interactivo (Sem. 5) | Edu | Pendiente de integrar: la opción "Organigrama" del menú ya existe |
+| Organigrama interactivo y validación del gerente (Sem. 5) | Edu | Su paquete [`../root_crew_org_chart`](../root_crew_org_chart/README.md), integrado en la opción "Organigrama" |
 
 ## App completa (Isabel · Semanas 3 y 5)
 
@@ -61,6 +61,7 @@ propios usuarios, puestos e historial.
 | Usuarios y roles: crear, asignar uno de los roles, activar/desactivar | `lib/features/auth_tenant/presentation/pages/usuarios_page.dart` |
 | Importación con plantilla, vista previa con errores por fila, confirmación todo o nada y exportación | `lib/features/org_import_export/` (API real de Dandy) |
 | Historial de auditoría con filtros (usuario, entidad, acción, fechas) | `lib/features/audit/` |
+| Organigrama de Edu con el **rol y nombre reales** del login (solo el Gerente valida), armado con las áreas y puestos de la empresa; validar y editar queda en el historial | `lib/features/organigrama/` (usa el paquete `root_crew_org_chart` por `path`, sin copiar código) |
 | Matriz de permisos por rol (propuesta) | `lib/features/auth_tenant/domain/entities/rol.dart` |
 | Contrato de API para Diego | [`docs/auth_tenant/CONTRATO_API_FRONT.md`](../../docs/auth_tenant/CONTRATO_API_FRONT.md) |
 | Backend simulado (tokens, permisos 403, aislamiento 404) | `lib/mock_backend/` y `assets/mock/hub_mock.json` |
@@ -86,12 +87,14 @@ flutter analyze
 flutter test
 ```
 Cubren login, permisos por rol, aislamiento entre empresas, licencia, renovación y vencimiento de sesión,
-importación con errores y auditoría (incluye que editar un puesto queda registrado con el usuario).
+importación con errores, auditoría (incluye que editar un puesto queda registrado con el usuario) y el
+organigrama integrado (rol real, validación solo del gerente, árbol desde los puestos, historial).
 
 ### Pendiente
 
 - Conectar el login real cuando Diego publique su API (contrato en `docs/auth_tenant/CONTRATO_API_FRONT.md`).
-- Integrar el organigrama de Edu en la opción "Organigrama" (`destinosPara` en `app_shell.dart`).
+- Organigrama: guardar los cambios del constructor y la validación en el backend (hoy viven mientras la app esté
+  abierta). Falta el endpoint de validación (Diego) y la edición de áreas en la API.
 - Validar la matriz de permisos con los supervisores de Ítaca.
 - En modo ejemplo, la vista previa de importación no lee el Excel: devuelve la respuesta real que dio el backend de
   Dandy para sus archivos de prueba. Con `USE_MOCK=false` se valida el archivo de verdad.

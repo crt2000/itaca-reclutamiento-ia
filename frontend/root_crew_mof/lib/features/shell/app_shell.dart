@@ -9,6 +9,7 @@ import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
 import '../org_import_export/presentation/importacion_page.dart';
+import '../organigrama/presentation/organigrama_seccion.dart';
 import 'pagina_pendiente.dart';
 
 /// Una opción del menú.
@@ -50,13 +51,7 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Organigrama',
       icono: Icons.account_tree_outlined,
       iconoActivo: Icons.account_tree,
-      construir: (_) => PaginaPendiente(
-        titulo: 'Organigrama',
-        icono: Icons.account_tree_outlined,
-        mensaje: 'Aquí va el organigrama interactivo y la validación del gerente '
-            '(módulo de Edu, Semana 5). Esta opción del menú ya está lista para conectarlo.',
-        modoEjemplo: modoEjemplo,
-      ),
+      construir: (_) => OrganigramaSeccion(repositorio: s.organigrama, sesion: sesion),
     ),
     Destino(
       modulo: Modulo.importacion,

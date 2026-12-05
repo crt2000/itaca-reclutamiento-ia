@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:root_crew_org_chart/features/org_chart/data/org_repository.dart';
 
 import '../core/config/app_config.dart';
 import '../core/files/servicio_archivos.dart';
@@ -14,6 +15,7 @@ import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
+import '../features/organigrama/data/organigrama_desde_puestos.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -83,6 +85,9 @@ class Entorno {
     '22222222-2222-2222-2222-222222222222': 'assets/mock/org_mof_mock_andina.json',
   };
 
+  /// Borrador y validación del organigrama por empresa (mientras la app esté abierta).
+  final Map<String, MemoriaOrganigrama> _memoriasOrganigrama = {};
+
   late final AuthRepository auth = AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
 
   /// Repositorios de una sesión. Todos envían el token vigente y quedan
@@ -100,12 +105,19 @@ class Entorno {
           alNoAutorizado: ejemplo || !accesoDeEjemplo ? alNoAutorizado : null,
         );
     final acceso = api(ejemplo: accesoDeEjemplo);
+    final orgChart = _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
     return ServiciosSesion(
       empresas: EmpresasRepositoryImpl(acceso),
       usuarios: UsuariosRepositoryImpl(acceso),
       auditoria: AuditoriaRepository(acceso),
       importExport: ImportExportRepository(api(ejemplo: datosDeEjemplo)),
-      orgChart: _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      orgChart: orgChart,
+      organigrama: OrganigramaDesdePuestos(
+        orgChart,
+        nombreEmpresa: sesion.tenantNombre,
+        memoria: _memoriasOrganigrama.putIfAbsent(sesion.tenantId, MemoriaOrganigrama.new),
+        alCambiar: _auditarOrganigrama(sesion),
+      ),
       archivos: archivos,
       datosDeEjemplo: datosDeEjemplo,
     );
@@ -125,6 +137,28 @@ class Entorno {
       tenantId: tenantId,
       alNoAutorizado: alNoAutorizado,
     );
+  }
+
+  /// SOLO modo de ejemplo: anota en la auditoría simulada cada cambio del
+  /// organigrama de Edu. Con la API real lo hará el backend (Diego).
+  void Function(CambioOrganigrama)? _auditarOrganigrama(Sesion sesion) {
+    final s = servidor;
+    if (!accesoDeEjemplo || s == null) return null;
+    return (c) {
+      final usuario = s.usuarioPorId(sesion.usuario.id);
+      if (usuario == null) return;
+      s.registrarAuditoria(
+        tenantId: sesion.tenantId,
+        usuario: usuario,
+        accion: c.accion,
+        entidad: c.entidad,
+        entidadId: c.entidadId,
+        entidadNombre: c.entidadNombre,
+        campo: c.campo,
+        valorAnterior: c.valorAnterior,
+        valorNuevo: c.valorNuevo,
+      );
+    };
   }
 
   OrgChartRepository _orgChart(
@@ -188,6 +222,7 @@ class ServiciosSesion {
     required this.importExport,
     required this.auditoria,
     required this.orgChart,
+    required this.organigrama,
     required this.archivos,
     this.datosDeEjemplo = false,
   });
@@ -197,6 +232,9 @@ class ServiciosSesion {
   final ImportExportRepository importExport;
   final AuditoriaRepository auditoria;
   final OrgChartRepository orgChart;
+
+  /// Organigrama interactivo (Edu), armado con las áreas y puestos de [orgChart].
+  final OrgRepository organigrama;
   final ServicioArchivos archivos;
 
   /// Puestos e importación usan datos de ejemplo (no el backend real).
