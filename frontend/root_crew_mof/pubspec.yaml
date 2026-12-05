@@ -10,6 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
   dio: ^5.4.0
+  file_picker: ^13.4.1
+  provider: ^6.1.5+1
+  # Organigrama interactivo de Edu (S5): se usa su paquete tal cual, sin copiarlo.
+  root_crew_org_chart:
+    path: ../root_crew_org_chart
 
 dev_dependencies:
   flutter_test:
@@ -20,3 +25,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/mock/
+    - assets/mock/archivos/

@@ -1,0 +1,4 @@
+﻿codigo_puesto,puesto,area,area_padre,tipo_area,reporta_a,estado,mision,funciones_principales,responsabilidades,competencias_blandas,requisitos_minimos,requisitos_deseables,procesos_mapro
+,,Marketing,,unidad_negocio,,,,,,,,,
+MKT-001,Gerente de Marketing,Marketing,,unidad_negocio,,activo,Dirigir la estrategia de marketing de la unidad,Definir el plan de marketing anual; Aprobar campañas,Cumplimiento del presupuesto,Liderazgo; Comunicación,Bachiller en Marketing; 5 años de experiencia,Maestría en Marketing Digital,
+MKT-002,Diseñador Gráfico,Diseño,Marketing,area,MKT-001,activo,Producir las piezas gráficas de las convocatorias,Diseñar flyers; Gestionar versiones de piezas,Respetar la identidad visual,Creatividad; Trabajo en equipo,Dominio de Adobe Illustrator,Motion graphics,
