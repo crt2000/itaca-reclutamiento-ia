@@ -1,0 +1,292 @@
+<section class="portada">
+  <div class="eq">Root Crew Code · Reto 8 · ItacaHackTeam</div>
+  <h1>Diagramas UML</h1>
+  <div class="sub">Casos de uso, secuencia, estados, componentes y despliegue de la plataforma de reclutamiento multiempresa.</div>
+  <div class="meta">{{FECHA}} · Semana {{SEMANA}} de 12</div>
+</section>
+
+<h1>Contenido</h1>
+<ol>
+<li>Casos de uso por actor</li>
+<li>Secuencia: inicio de sesión y renovación</li>
+<li>Secuencia: importación con vista previa</li>
+<li>Secuencia: validación del organigrama</li>
+<li>Secuencia: solicitud de personal y convocatoria</li>
+<li>Secuencia: postulación desde el celular</li>
+<li>Secuencia: pre-filtro y revisión de GDH</li>
+<li>Estados: organigrama, solicitud, convocatoria y postulación</li>
+<li>Componentes</li>
+<li>Despliegue</li>
+</ol>
+
+<h1 class="salto">1. Casos de uso</h1>
+<p>Todos los usuarios internos inician sesión con su correo y ven solo lo que su rol permite. El postulante no necesita cuenta: postula con un enlace público y sigue su postulación con un código.</p>
+<div class="dos-col">
+<div><h2>Superadmin y administrador de empresa</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart LR
+  SA((Superadmin)) --- U1([Gestionar empresas y licencias]) & U2([Asignar administrador de empresa])
+  AD((Admin de<br/>empresa)) --- U3([Gestionar usuarios y roles]) & U4([Registrar organigrama y puestos]) & U5([Editar ficha MOF]) & U6([Importar / exportar Excel, CSV, Word]) & U8([Consultar historial de cambios])
+</pre></div></div>
+<div><h2>Gerente de unidad</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart LR
+  GE((Gerente de<br/>unidad)) --- G1([Validar su organigrama]) & G2([Consultar historial de cambios]) & G3([Solicitar personal]) & G4([Comparar candidatos y elegir entrevistados]) & G5([Ver indicadores del proceso])
+</pre></div></div>
+</div>
+<div class="dos-col">
+<div><h2>Analista de GDH</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart LR
+  GD((Analista<br/>GDH)) --- D1([Registrar organigrama y puestos]) & D2([Editar ficha MOF]) & D3([Importar / exportar Excel, CSV, Word]) & D4([Aprobar u observar solicitud de personal]) & D5([Revisar y publicar convocatoria]) & D6([Revisar candidatos con puntaje y su porqué]) & D7([Ver indicadores del proceso])
+</pre></div></div>
+<div><h2>Postulante</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart LR
+  PO((Postulante)) --- P1([Postular con CV y consentimiento]) & P2([Consultar estado con su código])
+</pre></div></div>
+</div>
+
+<section class="horizontal">
+<h1 class="salto">2. Inicio de sesión y renovación <span class="etq e-hecho">Existe</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as Usuario
+  participant App as App Flutter
+  participant API as API /auth
+  participant DB as PostgreSQL
+  U->>App: correo y contraseña
+  App->>API: POST /auth/login
+  API->>DB: buscar usuario, verificar Argon2id
+  API->>DB: verificar empresa activa y licencia vigente
+  alt datos incorrectos
+    API-->>App: 401 "Correo o contraseña incorrectos."
+  else correcto
+    API->>DB: crear sesión (hash del refresh)
+    API-->>App: access (15 min) + refresh + usuario + empresa
+    App->>App: guardar token solo en memoria
+    App-->>U: menú según su rol
+  end
+  Note over App: al 80 % de la vida del token
+  App->>API: POST /auth/refresh
+  API->>DB: rotar refresh (el anterior deja de servir)
+  API-->>App: nuevo par de tokens
+  App->>API: petición con token vencido o revocado
+  API-->>App: 401
+  App-->>U: login con "Tu sesión venció"
+</pre></div>
+
+<h1 class="salto">3. Importación con vista previa <span class="etq e-hecho">Existe</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor A as Analista GDH
+  participant App
+  participant API as API /org/importacion
+  participant DB as PostgreSQL
+  A->>App: descargar plantilla
+  App->>API: GET /plantilla?formato=xlsx
+  A->>App: elegir archivo (.xlsx, .csv o .docx)
+  App->>API: POST /vista-previa (archivo)
+  API->>API: validar fila por fila
+  API->>DB: guardar lote en estado vista_previa
+  API-->>App: filas, acciones y errores (fila, columna, motivo)
+  alt hay errores
+    App-->>A: filas marcadas, no deja confirmar
+  else sin errores
+    A->>App: confirmar carga
+    App->>API: POST /{lote}/confirmar
+    API->>DB: guardar todo en una transacción (todo o nada)
+    API->>DB: registrar auditoría "importar"
+    API-->>App: lote confirmado
+  end
+</pre></div>
+
+<h1 class="salto">4. Validación del organigrama <span class="etq e-parcial">Backend listo, falta la app</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor G as Gerente
+  participant App
+  participant API
+  participant DB as PostgreSQL
+  G->>App: abrir organigrama de su unidad
+  App->>API: GET /org/organigrama
+  App->>API: GET /org/organigrama/estado?unidad_id=1
+  API-->>App: estado borrador, revisión 3
+  G->>App: Validar organigrama, confirmar
+  App->>API: POST /org/organigrama/validar {unidad_id 1, revision 3}
+  alt alguien cambió algo (revisión distinta)
+    API-->>App: 409
+    App-->>G: "El organigrama cambió, revísalo de nuevo" y recarga
+  else revisión vigente
+    API->>DB: estado validado, quién y cuándo
+    API->>DB: auditoría borrador → validado
+    API-->>App: validado
+  end
+  Note over API,DB: Después, cualquier edición en la unidad la devuelve a borrador,<br/>sube la revisión y registra validado → borrador.
+</pre></div>
+
+<h1 class="salto">5. Solicitud de personal y convocatoria <span class="etq e-pendiente">Semanas 6–7</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor G as Gerente
+  actor H as Analista GDH
+  participant App
+  participant API
+  participant IA as Proveedor de IA
+  G->>App: Solicitar personal (desde el puesto)
+  App->>API: GET /org/puestos/{id} (perfil MOF)
+  G->>App: motivo, cantidad, fecha
+  App->>API: POST /requerimientos (guarda versión del perfil)
+  API-->>H: aparece en su bandeja
+  H->>App: aprobar solicitud
+  App->>API: POST /requerimientos/{id}/aprobar
+  API->>IA: perfil + datos → textos para redes y bolsa
+  IA-->>API: borrador de convocatoria
+  API-->>App: convocatoria en revisión
+  H->>App: editar texto y preguntas, publicar
+  App->>API: POST /convocatorias/{id}/publicar
+  API-->>App: enlace público por fuente (?f=linkedin…) y pieza gráfica
+</pre></div>
+
+<h1 class="salto">6. Postulación desde el celular <span class="etq e-pendiente">Semana 7</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor P as Postulante
+  participant Web as Portal (Flutter web)
+  participant API as API pública
+  participant R as Redis
+  participant DB as PostgreSQL
+  P->>Web: abrir enlace de la convocatoria
+  Web->>API: GET /publico/convocatorias/{enlace}
+  P->>Web: datos, CV, respuestas
+  P->>Web: acepta consentimiento (versión)
+  Web->>API: POST /publico/postulaciones
+  API->>R: límite de envíos por IP
+  API->>API: validar tipo real y tamaño del CV
+  alt sin consentimiento o archivo inválido
+    API-->>Web: 422 con el motivo
+  else correcto
+    API->>DB: postulación recibida + consentimiento + documento
+    API-->>Web: código de seguimiento
+    API-->>P: correo de confirmación
+  end
+  P->>Web: consultar estado con su código
+  Web->>API: GET /publico/postulaciones/{codigo}
+  API-->>Web: línea de tiempo (sin puntajes ni notas internas)
+</pre></div>
+
+<h1 class="salto">7. Pre-filtro y revisión de GDH <span class="etq e-pendiente">Semana 8</span></h1>
+<div class="diagrama"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant API
+  participant IA as Proveedor de IA
+  participant DB as PostgreSQL
+  actor H as Analista GDH
+  API->>API: extraer texto del CV
+  API->>IA: texto como DATO (no instrucciones) → JSON de experiencia y formación
+  IA-->>API: perfil extraído
+  API->>API: aplicar rúbrica del puesto (mínimos y deseables)
+  API->>IA: redactar el porqué de cada criterio
+  API->>DB: evaluación (puntaje, detalle, modelo, versión de rúbrica)
+  Note over API,DB: El estado sigue "en_revision".<br/>El sistema nunca descarta solo.
+  H->>API: ver candidatos ordenados con explicación
+  H->>API: decisión pasa / no pasa + comentario obligatorio
+  API->>DB: revisión y auditoría
+  API-->>H: postulante informado del nuevo estado
+</pre></div>
+
+</section>
+
+<h1 class="salto">8. Diagramas de estados</h1>
+<h2>Organigrama de una unidad</h2>
+<div class="diagrama"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> borrador
+  borrador --> validado : gerente valida (revisión vigente)
+  validado --> borrador : cualquier cambio en la unidad
+</pre></div>
+<h2>Solicitud de personal</h2>
+<div class="diagrama"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> borrador
+  borrador --> enviada : gerente envía
+  enviada --> aprobada : GDH aprueba
+  enviada --> observada : GDH observa
+  observada --> enviada : gerente corrige
+  borrador --> cancelada
+  enviada --> cancelada
+</pre></div>
+<div class="dos-col salto">
+<div><h2>Convocatoria</h2>
+<div class="diagrama"><pre class="mermaid">
+stateDiagram-v2
+  state "borrador" as borrador_c
+  [*] --> borrador_c : generada del perfil
+  borrador_c --> en_revision
+  en_revision --> borrador_c : GDH pide cambios
+  en_revision --> publicada : GDH aprueba
+  publicada --> cerrada : fecha límite o terna elegida
+</pre></div></div>
+<div><h2>Postulación</h2>
+<div class="diagrama"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> recibida
+  recibida --> en_revision : evaluación lista
+  en_revision --> preseleccionada : GDH, pasa
+  en_revision --> no_continua : GDH, no pasa (con comentario)
+  no_continua --> en_revision : GDH reabre
+  preseleccionada --> entrevista : gerente la elige
+  entrevista --> finalista
+  entrevista --> no_continua
+  finalista --> cerrada
+  no_continua --> cerrada
+</pre><div class="pie">Solo una persona mueve el estado a no_continua; nunca el sistema.</div></div></div>
+</div>
+
+<h1 class="salto">9. Componentes</h1>
+<div class="diagrama"><pre class="mermaid">
+%%{init: {"flowchart": {"wrappingWidth": 560}}}%%
+flowchart TB
+  APP["<b>App Flutter</b> · una feature por carpeta<br/>core: red, archivos, layout, widgets<br/>auth_tenant · org_chart · root_crew_org_chart (paquete de Edu) · org_import_export · audit<br/>recruitment · portal_postulante · evaluacion · panel_gerente"]
+  subgraph BACK["API FastAPI · /api/v1"]
+    B0[core<br/>config, db, errores,<br/>paginación, tenant]
+    B1[auth_tenant<br/>JWT, roles, sesiones,<br/>invitaciones, auditoría]
+    B2[org_mof<br/>áreas, puestos, MOF,<br/>MAPRO, importación]
+    B3[recruitment<br/>requerimientos, convocatorias,<br/>postulaciones]
+    B4[evaluacion<br/>CV, rúbrica,<br/>puntaje, informe]
+    B5[indicadores]
+    B6[[ia<br/>interfaz del proveedor]]
+    B1 --- B2 & B3 & B4
+    B3 & B4 --> B6
+  end
+  APP -- "HTTPS + JSON + token Bearer" --> BACK
+</pre><div class="pie">Cada feature tiene sus propias capas; los módulos nuevos se agregan sin tocar los existentes.</div></div>
+
+<h1 class="salto">10. Despliegue</h1>
+<div class="diagrama"><pre class="mermaid">
+flowchart LR
+  subgraph Cliente
+    N[Navegador o celular]
+  end
+  subgraph Nube["Nube (proveedor a definir con Ítaca)"]
+    W[Hosting estático<br/>app Flutter web]
+    API[Contenedor Docker<br/>FastAPI + Uvicorn]
+    PG[(PostgreSQL 16<br/>gestionado, con respaldos)]
+    RD[(Redis 7<br/>gestionado)]
+    ST[(Almacenamiento de archivos<br/>CV privados)]
+    SM[Correo SMTP]
+  end
+  IA[[API del proveedor de IA]]
+  N -- HTTPS --> W
+  N -- "HTTPS /api/v1" --> API
+  API --> PG & RD & ST & SM
+  API --> IA
+</pre><div class="pie">Los secretos (llave de IA, JWT, base de datos, SMTP) viven solo en el proveedor, nunca en el repositorio. Desarrollo local: docker compose con PostgreSQL y Redis.</div></div>

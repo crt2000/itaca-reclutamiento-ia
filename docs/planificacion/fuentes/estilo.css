@@ -1,0 +1,59 @@
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@page horizontal { size: A4 landscape; margin: 9mm 10mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1d2733; line-height: 1.45; margin: 0; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; border-left: 8px solid #3F51B5; padding-left: 14mm; page-break-after: always; }
+.portada .eq { color: #3F51B5; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10pt; }
+.portada h1 { font-size: 28pt; line-height: 1.15; margin: 6mm 0 4mm; color: #1F3A5F; }
+.portada .sub { font-size: 13pt; color: #455A64; max-width: 150mm; }
+.portada .meta { margin-top: 14mm; font-size: 10pt; color: #546E7A; }
+h1 { color: #1F3A5F; font-size: 18pt; margin: 0 0 3mm; border-bottom: 2px solid #3F51B5; padding-bottom: 2mm; }
+h2 { color: #1F3A5F; font-size: 13.5pt; margin: 7mm 0 2mm; }
+h3 { color: #3F51B5; font-size: 11.5pt; margin: 5mm 0 1.5mm; }
+h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+.dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; break-inside: avoid; page-break-inside: avoid; }
+.dos-col h2 { margin-top: 3mm; }
+p { margin: 1.5mm 0 2.5mm; }
+ul, ol { margin: 1mm 0 3mm; padding-left: 6mm; }
+li { margin: .6mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9.3pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #1F3A5F; color: #fff; text-align: left; padding: 1.6mm 2mm; font-weight: 600; }
+td { border-bottom: 1px solid #CFD8DC; padding: 1.5mm 2mm; vertical-align: top; }
+tr:nth-child(even) td { background: #F7F9FB; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #EEF1F6; padding: 0 1mm; border-radius: 2px; }
+.salto { page-break-before: always; }
+.horizontal { page: horizontal; }
+.nota { background: #E8EAF6; border-left: 4px solid #3F51B5; padding: 2.5mm 3.5mm; margin: 3mm 0; }
+.alerta { background: #FFEBEE; border-left: 4px solid #E53935; padding: 2.5mm 3.5mm; margin: 3mm 0; }
+.ok { background: #E8F5E9; border-left: 4px solid #43A047; padding: 2.5mm 3.5mm; margin: 3mm 0; }
+.etq { display: inline-block; font-size: 8pt; font-weight: 700; padding: .3mm 1.8mm; border-radius: 8px; color: #fff; }
+/* Etiquetas con texto blanco de 8 pt: cada fondo da 5:1 o más (WCAG AA pide 4.5:1). */
+.e-hecho { background: #2E7D32; } .e-parcial { background: #B45309; } .e-atraso { background: #C62828; }
+.e-pendiente { background: #546E7A; } .p1 { background: #C62828; } .p2 { background: #3F51B5; } .p3 { background: #546E7A; }
+.diagrama { page-break-inside: avoid; margin: 3mm 0 5mm; text-align: center; }
+.diagrama .mermaid { display: flex; justify-content: center; }
+.diagrama svg { height: auto; max-height: 226mm; }
+.horizontal .diagrama svg { max-height: 166mm; }
+.pie { font-size: 8.5pt; color: #546E7A; text-align: center; margin-top: 1mm; }
+.check td:first-child { width: 9mm; font-size: 13pt; text-align: center; color: #3F51B5; }
+.tarea { border: 1px solid #CFD8DC; border-radius: 3px; padding: 2.5mm 3.5mm; margin: 2.5mm 0; page-break-inside: avoid; }
+.tarea .cab { font-weight: 700; color: #1F3A5F; }
+.tarea .k { font-weight: 600; color: #3F51B5; }
+.gantt { margin: 1mm 0 2mm; }
+.gantt td, .gantt th { text-align: center; padding: .3mm .5mm; font-size: 7pt; line-height: 1.25; }
+.horizontal h1 { font-size: 15pt; margin-bottom: 2mm; }
+.gantt td:first-child, .gantt th:first-child { text-align: left; padding-left: 2mm; }
+.gantt .b-hecho, .leyenda .b-hecho { background: #43A047; }
+.gantt .b-atraso, .leyenda .b-atraso { background: #E53935; }
+.gantt .b-plan, .leyenda .b-plan { background: #3F51B5; }
+.gantt .b-hito, .leyenda .b-hito { background: #FFB300; }
+.gantt .b-condicionado, .leyenda .b-condicionado { background: #B0BEC5; }
+/* Leyenda: muestra de color + texto oscuro, para que el texto siempre se lea. */
+.leyenda { font-size: 8.5pt; display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 5mm; margin: 1mm 0 2mm; }
+.leyenda span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.leyenda i { display: inline-block; width: 5mm; height: 3mm; border-radius: 1px; }
+.leyenda .hoy { outline: 2px solid #E53935; outline-offset: -2px; background: #fff; }
+.gantt tr.grupo td { background: #ECEFF1 !important; font-weight: 700; color: #1F3A5F; }
+.gantt .hoy { outline: 2px solid #E53935; outline-offset: -2px; }
+.compacto svg { max-height: 128mm; }

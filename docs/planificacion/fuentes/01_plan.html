@@ -1,0 +1,129 @@
+<section class="portada">
+  <div class="eq">Root Crew Code · Reto 8 · ItacaHackTeam</div>
+  <h1>Plan de acción v2<br>Plataforma multiempresa de reclutamiento y selección</h1>
+  <div class="sub">Del organigrama a la terna. Actualización del plan del 13 de noviembre según lo construido en las semanas 1 a 5, el reto oficial de Ítaca y la tecnología que realmente se usa.</div>
+  <div class="meta">Versión 2 · {{FECHA}} · Semana {{SEMANA}} de 12 · Piura, Perú<br>Equipo: Diego, Dandy, Dayana, Isabel y Edu</div>
+</section>
+
+<h1>1. Qué cambia respecto al plan del 13 de noviembre</h1>
+<p>El primer plan se escribió antes de empezar a construir. Cinco semanas después, ajustamos lo que no encaja con el reto, con el equipo real o con el tiempo que queda.</p>
+<table>
+<tr><th style="width:22%">Tema</th><th style="width:26%">Plan del 13 nov</th><th style="width:26%">Plan v2</th><th>Por qué</th></tr>
+<tr><td>Equipo</td><td>8 personas, con un líder full stack</td><td>5 integrantes: 2 backend y 3 frontend</td><td>Es el equipo activo. La revisión de calidad pasa a ser cruzada entre pares.</td></tr>
+<tr><td>Superadmin</td><td>Ítaca y una persona del equipo</td><td>Ítaca y una cuenta de pruebas del equipo</td><td>El acceso global debe quedar en manos de Ítaca.</td></tr>
+<tr><td>Inteligencia artificial</td><td>Fine-tuning de un modelo, redes de embeddings y memoria vectorial en Redis</td><td>Modelo de lenguaje por API con una rúbrica explicable por requisito del perfil</td><td>No hay datos ni tiempo para entrenar un modelo, y el reto exige explicar cada puntaje. Una rúbrica es auditable; un modelo ajustado no lo es.</td></tr>
+<tr><td>Búsqueda semántica</td><td>Índice vectorial en Redis</td><td>Solo si hace falta: <code>pgvector</code> en la misma base PostgreSQL</td><td>Un perfil de puesto cabe completo en la consulta al modelo; una segunda base vectorial agrega costo sin beneficio.</td></tr>
+<tr><td>Redis</td><td>Memoria vectorial por empresa</td><td>Espacios separados por empresa para caché, límites de envíos y datos temporales</td><td>Ya está implementado así (Diego, semana 3).</td></tr>
+<tr><td>Test DISC</td><td>Reimplementar el test de 20 preguntas</td><td>Integrar la herramienta licenciada que tenga Ítaca (fase avanzada)</td><td>El reto pide usar una herramienta licenciada. Copiar el test afecta su validez y su licencia.</td></tr>
+<tr><td>Importación</td><td>Excel/CSV</td><td>Excel/CSV (hecho) y perfiles desde Word</td><td>El reto pide importar desde Excel <b>o Word</b>.</td></tr>
+<tr><td>Cronograma</td><td>IA hasta la semana 10 y piloto en la 11</td><td>Desarrollo hasta la semana 9, piloto en la 10 y cierre en la 11 y 12</td><td>Ítaca define validación en las semanas 9–10 y evaluación en la 11–12. Además venimos con atraso.</td></tr>
+<tr><td>Pase a Legal</td><td>Expediente final para Legal</td><td>Fuera del MVP</td><td>El reto termina en la terna y la selección de entrevistados.</td></tr>
+</table>
+
+<h1 class="salto">2. El reto en una página</h1>
+<p><b>Problema:</b> el reclutamiento consume mucho tiempo de GDH y de los gerentes, no está estandarizado entre empresas, los CV se revisan a mano y la decisión se toma con información dispersa.</p>
+<p><b>Prioridad del MVP (Director del Ecosistema):</b> validar el proceso completo desde una solicitud de personal hasta la presentación de candidatos comparables, con 2 o 3 unidades del ecosistema.</p>
+<table>
+<tr><th style="width:18%">Fase del reto</th><th>Criterios de éxito</th><th style="width:22%">Estado</th></tr>
+<tr><td><b>1</b> Arquitectura organizacional</td><td>Organigrama con puestos, dependencias, funciones y requisitos · crear, modificar y eliminar puestos y que se refleje en los procesos vinculados · validación del gerente con registro de quién cambió qué · importar desde Excel o Word</td><td><span class="etq e-parcial">Construida, falta integrar</span> Falta: conectar app y backend, importar Word, reflejar cambios en procesos.</td></tr>
+<tr><td><b>2</b> Reclutamiento y filtro</td><td>Solicitud de personal con perfil cargado · convocatoria generada y revisada por GDH · postulación móvil con CV, preguntas y consentimiento · primer filtro con puntaje y su porqué · nadie se descarta sin revisión de GDH · postulante informado</td><td><span class="etq e-pendiente">Semanas 6 a 8</span></td></tr>
+<tr><td><b>3</b> Informe y panel del gerente</td><td>Informe por candidato · panel para comparar lado a lado y elegir a quién entrevistar · indicadores del proceso</td><td><span class="etq e-pendiente">Semana 9</span></td></tr>
+<tr><td>Avanzada</td><td>DISC con herramienta licenciada · video breve analizando solo la transcripción · bienestar opcional, con consentimiento e interpretado por un psicólogo</td><td><span class="etq e-pendiente">Semanas 10–11, si hay insumos</span></td></tr>
+</table>
+<div class="nota"><b>Criterio humano:</b> la tecnología ordena y explica; la decisión de contratar siempre es de una persona. El sistema no analiza rostro, gestos, voz ni emociones, y no usa criterios discriminatorios.</div>
+
+<h1 class="salto">3. Equipo y responsabilidades</h1>
+<table>
+<tr><th style="width:14%">Integrante</th><th style="width:15%">Área</th><th>Módulos a cargo</th><th style="width:14%">Revisa a</th></tr>
+<tr><td><b>Diego</b></td><td>Backend</td><td>Acceso multiempresa, roles, seguridad, auditoría, validación del organigrama, solicitud de personal, postulación, motor de puntaje, informe, despliegue</td><td>Dandy</td></tr>
+<tr><td><b>Dandy</b></td><td>Backend</td><td>Puestos y MOF, importación Excel/CSV/Word, convocatorias, lectura de CV, indicadores, calibración</td><td>Diego</td></tr>
+<tr><td><b>Isabel</b></td><td>Frontend</td><td>Acceso, menú por rol, Superadmin, usuarios, importación, historial, integración con la API, bandejas de GDH, panel del gerente. <b>Coordina y consolida las entregas.</b></td><td>Edu</td></tr>
+<tr><td><b>Dayana</b></td><td>Frontend</td><td>Perfiles de puesto, solicitud de personal, portal del postulante, detalle del candidato e informe</td><td>Isabel</td></tr>
+<tr><td><b>Edu</b></td><td>Frontend</td><td>Organigrama interactivo, seguimiento del postulante, configuración de la selección, tablero de indicadores</td><td>Dayana</td></tr>
+</table>
+<p><b>Supervisión funcional:</b> 2 supervisores de Ítaca/GDH validan cada hito. <b>Mentoría:</b> Brian Savitzky, Astrid Ramos y Brandon Soto.</p>
+
+<h1>4. Tecnología que se usa</h1>
+<table>
+<tr><th style="width:20%">Capa</th><th style="width:38%">Tecnología</th><th>Para qué</th></tr>
+<tr><td>App (web, escritorio, móvil)</td><td>Flutter 3.47 · Dart 3.13 · Material 3</td><td>Una sola base de código, responsive. Arquitectura por features (presentation / domain / data).</td></tr>
+<tr><td>Librerías Flutter</td><td><code>dio</code> · <code>provider</code> · <code>graphview</code> · <code>file_picker</code></td><td>Llamadas a la API con token · estado del organigrama · dibujo del árbol · subir y descargar archivos.</td></tr>
+<tr><td>API</td><td>Python 3.13 · FastAPI · Pydantic · Uvicorn</td><td>API REST con OpenAPI (Swagger) automática en <code>/docs</code>.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL 16 · SQLAlchemy 2 · Alembic</td><td>Datos con <code>tenant_id</code> en todas las tablas de empresa; migraciones versionadas.</td></tr>
+<tr><td>Caché y límites</td><td>Redis 7 con espacios <code>tenant:{id}:…</code></td><td>Datos temporales y límites de envíos aislados por empresa.</td></tr>
+<tr><td>Seguridad</td><td>JWT (PyJWT, HS256) · Argon2id · refresh con rotación</td><td>Sesión de 15 min renovable; contraseñas que no se pueden revertir; aislamiento por empresa (404 si es de otra).</td></tr>
+<tr><td>Archivos</td><td><code>openpyxl</code> (Excel) · <code>python-docx</code> (Word) · <code>pypdf</code> (CV en PDF)</td><td>Importar y exportar organigramas y perfiles; leer CV.</td></tr>
+<tr><td>Inteligencia artificial</td><td>Modelo de lenguaje por API detrás de una interfaz propia. Propuesta: Claude (Anthropic), <code>claude-sonnet-5-5</code> para redactar y evaluar, <code>claude-haiku-5-5</code> para extraer datos del CV.</td><td>Convocatorias, lectura de CV a datos, explicación del puntaje e informe. El proveedor se puede cambiar por configuración.</td></tr>
+<tr><td>Pruebas</td><td>pytest · flutter_test · GitHub Actions (desde la semana 7)</td><td>Cada PR se prueba solo antes de fusionarse.</td></tr>
+<tr><td>Despliegue</td><td>Docker · contenedor de la API · PostgreSQL y Redis gestionados · app web estática</td><td>Entorno de pruebas en la semana 9 para el piloto. Proveedor a definir con Ítaca.</td></tr>
+<tr><td>Código</td><td>GitHub · ramas <code>feature/*</code> → <code>develop</code> → <code>main</code></td><td><code>main</code> protegida: solo con Pull Request aprobado.</td></tr>
+</table>
+
+<h1 class="salto">5. Arquitectura</h1>
+<div class="diagrama compacto"><pre class="mermaid">
+%%{init: {"flowchart": {"wrappingWidth": 600}}}%%
+flowchart TB
+  U["<b>Usuarios</b><br/>Gerente · Analista GDH · Admin de empresa · Superadmin Ítaca · Postulante (celular)"]
+  APP["<b>App Flutter</b> · web, escritorio y móvil<br/>auth_tenant · org_chart · recruitment · evaluacion · panel_gerente"]
+  API["<b>API FastAPI</b> · /api/v1<br/>auth_tenant: login, JWT, roles, auditoría<br/>org_mof: áreas, puestos, MOF, importación<br/>recruitment: solicitudes, convocatorias, postulaciones<br/>evaluacion: lectura de CV, puntaje, informe · indicadores"]
+  DB[("PostgreSQL<br/>tenant_id en todo")]
+  R[("Redis<br/>tenant:id:*")]
+  IA[["Proveedor de IA<br/>por API"]]
+  FS[("Archivos<br/>CV y plantillas")]
+  U -->|HTTPS| APP -->|"REST + token JWT"| API
+  API --> DB & R & IA & FS
+</pre><div class="pie">La empresa sale siempre del token, nunca de un parámetro. Un registro de otra empresa responde 404.</div></div>
+
+<h2>Cómo se usa la IA (y qué no hace)</h2>
+<ol>
+<li><b>Convocatoria:</b> redacta textos para redes y bolsas a partir del perfil. GDH edita y aprueba antes de publicar.</li>
+<li><b>Lectura del CV:</b> convierte el texto en datos (experiencia, formación, conocimientos). El texto del CV se trata como dato, nunca como instrucción, para que no pueda manipular la evaluación.</li>
+<li><b>Puntaje:</b> lo calcula una rúbrica por requisito del perfil (mínimos: cumple o no; deseables: suman). La IA redacta el porqué de cada criterio. Se guarda la versión de la rúbrica y del modelo.</li>
+<li><b>Informe:</b> fortalezas, aspectos a explorar en la entrevista y nivel de correspondencia, a partir de datos ya calculados.</li>
+</ol>
+<div class="alerta"><b>No hace:</b> descartar a nadie sin revisión de GDH · analizar rostro, voz, gestos o emociones · usar edad, sexo, estado civil, foto, lugar de origen u otro dato sensible · entrenar modelos con datos de postulantes.</div>
+
+<h1 class="salto">6. Módulos (features)</h1>
+<table>
+<tr><th style="width:20%">Feature</th><th>Qué hace</th><th style="width:15%">Semanas</th><th style="width:18%">Estado</th></tr>
+<tr><td><code>auth_tenant</code></td><td>Login, sesión, 5 roles, empresas, licencias, usuarios, herencia de configuración, consentimientos, auditoría</td><td>3, 5, 6</td><td><span class="etq e-parcial">Falta integrar</span></td></tr>
+<tr><td><code>org_chart</code> / <code>org_mof</code></td><td>Áreas, puestos, ficha MOF, MAPRO, organigrama, importación/exportación, validación del gerente</td><td>4, 5, 6</td><td><span class="etq e-parcial">Falta integrar</span></td></tr>
+<tr><td><code>recruitment</code></td><td>Solicitud de personal, convocatoria, publicación, postulación, seguimiento</td><td>6, 7</td><td><span class="etq e-pendiente">Pendiente</span></td></tr>
+<tr><td><code>evaluacion</code></td><td>Lectura de CV, rúbrica, puntaje explicable, revisión de GDH, informe</td><td>8, 9</td><td><span class="etq e-pendiente">Pendiente</span></td></tr>
+<tr><td><code>panel_gerente</code></td><td>Comparar candidatos, seleccionar entrevistados, indicadores</td><td>9</td><td><span class="etq e-pendiente">Pendiente</span></td></tr>
+<tr><td><code>evaluaciones_avanzadas</code></td><td>DISC licenciado, video por transcripción, bienestar opcional</td><td>10–11</td><td><span class="etq e-pendiente">Depende de Ítaca</span></td></tr>
+</table>
+
+<section class="horizontal">
+<h1>7. Cronograma de 12 semanas</h1>
+{{GANTT}}
+<p>El detalle de cada tarea, con responsable, revisor y entregable, está en el Excel <code>00_Gantt_RootCrewCode_12_semanas.xlsx</code> y en la guía por desarrollador.</p>
+</section>
+
+<h1 class="salto">8. Dónde estamos: semana 6 con atraso</h1>
+<div class="alerta"><b>Estamos atrasados.</b> Las semanas 3, 4 y 5 se entregaron entre el 3 y el 5 de diciembre, con dos a tres semanas de retraso, y el backend y la app <b>todavía no están conectados</b>: las demos usan datos de ejemplo. La semana 6 empieza cerrando ese atraso y después avanza lo nuevo.</div>
+{{SEMANA6}}
+
+<h1 class="salto">9. Riesgos y cómo los manejamos</h1>
+<table>
+<tr><th style="width:30%">Riesgo</th><th style="width:12%">Impacto</th><th>Qué hacemos</th></tr>
+<tr><td>Seguir acumulando atraso</td><td>Alto</td><td>Prioridad 1 para la integración. Entrega cada viernes con lista de verificación. Si algo se atrasa se avisa antes de la hora límite.</td></tr>
+<tr><td>Sin créditos o llave de IA a tiempo</td><td>Alto</td><td>La IA va detrás de una interfaz: se desarrolla con respuestas simuladas y se conecta al proveedor cuando llegue la llave.</td></tr>
+<tr><td>Feriados del 25 dic y 1 ene</td><td>Medio</td><td>Semanas 8 y 9 con alcance reducido; lo crítico se adelanta.</td></tr>
+<tr><td>Datos personales de postulantes</td><td>Alto</td><td>Consentimiento con versión, aislamiento por empresa, nada de datos reales fuera del entorno, secretos fuera del repositorio.</td></tr>
+<tr><td>Sesgo o error de la IA</td><td>Alto</td><td>Rúbrica explicable, revisión humana obligatoria y calibración con GDH en el piloto.</td></tr>
+<tr><td>Insumos de Ítaca que no llegan</td><td>Medio</td><td>Se trabaja con datos de ejemplo y se lista lo que falta en cada entrega.</td></tr>
+<tr><td>Una sola persona sabe cómo funciona un módulo</td><td>Medio</td><td>Revisión cruzada en cada PR y README por módulo.</td></tr>
+</table>
+
+<h1>10. Insumos que necesitamos de Ítaca</h1>
+{{INSUMOS}}
+
+<h1 class="salto">11. Forma de trabajo</h1>
+<ul>
+<li><b>Ramas:</b> cada tarea en <code>feature/&lt;modulo&gt;-&lt;nombre&gt;</code>, creada desde <code>develop</code>. PR a <code>develop</code> con revisión de un compañero. De <code>develop</code> a <code>main</code> solo lo validado.</li>
+<li><b>Entrega semanal:</b> cada viernes antes de las 8:00 p. m., cada integrante envía su lista de verificación (ver la guía por desarrollador) con los enlaces a su PR y evidencias.</li>
+<li><b>Lunes:</b> reunión de 20 minutos: qué se terminó, qué bloquea y qué se hace esta semana.</li>
+<li><b>Contrato primero:</b> antes de programar un endpoint nuevo, backend publica el JSON de ejemplo para que frontend no se bloquee.</li>
+<li><b>Terminado</b> significa: funciona con la API real, tiene pruebas, se ve bien en escritorio y celular, está documentado y fue revisado.</li>
+</ul>
