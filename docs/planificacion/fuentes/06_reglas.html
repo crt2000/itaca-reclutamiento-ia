@@ -1,0 +1,144 @@
+<section class="portada">
+  <div class="eq">Root Crew Code · Reto 8 · ItacaHackTeam</div>
+  <h1>Reglas de negocio, permisos y requisitos</h1>
+  <div class="sub">Catálogo de reglas que el sistema aplica, matriz de permisos por rol, requisitos no funcionales y glosario.</div>
+  <div class="meta">{{FECHA}} · Semana {{SEMANA}} de 12<br>Las reglas marcadas "por validar" necesitan la aprobación de GDH.</div>
+</section>
+
+<h1>Cómo usar este catálogo</h1>
+<ul>
+<li>Cada regla tiene un código (<b>RN-…</b>) para citarla en tareas, PR y pruebas: "implementa RN-POS-02".</li>
+<li><b>Origen:</b> <i>Reto</i> (documento de Ítaca), <i>Director</i> (observaciones estratégicas), <i>Diseño</i> (decisión del equipo), <i>Seguridad</i>.</li>
+<li><b>Dónde:</b> <i>B</i> backend (obligatorio: es la regla real) · <i>F</i> frontend (ayuda al usuario, no reemplaza al backend).</li>
+<li>Toda regla de backend debe tener al menos una prueba automática.</li>
+</ul>
+
+<h1 class="salto">1. Multiempresa y acceso</h1>
+<table>
+<tr><th style="width:12%">Código</th><th>Regla</th><th style="width:11%">Origen</th><th style="width:8%">Dónde</th><th style="width:12%">Estado</th></tr>
+<tr><td>RN-MT-01</td><td>Todo dato de una empresa lleva <code>tenant_id</code> y solo lo ven usuarios de esa empresa.</td><td>Reto · Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-02</td><td>La empresa se toma del token, nunca de un parámetro o encabezado enviado por el usuario.</td><td>Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-03</td><td>Un registro de otra empresa responde 404 (no 403), para no revelar que existe.</td><td>Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-04</td><td>El correo es único en toda la plataforma y se guarda en minúsculas.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-05</td><td>Ante datos incorrectos el mensaje es siempre "Correo o contraseña incorrectos."</td><td>Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-06</td><td>No entra quien esté desactivado, ni usuarios de una empresa suspendida o con licencia vencida.</td><td>Diseño</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-07</td><td>La sesión dura 15 minutos y se renueva; el refresh rota y el anterior deja de servir; cerrar sesión lo revoca.</td><td>Seguridad</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-08</td><td>Las contraseñas se guardan con Argon2id y tienen de 12 a 128 caracteres. Nadie ve la contraseña de otro.</td><td>Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-09</td><td>Un usuario invitado activa su cuenta con un código de un solo uso válido 24 horas.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-parcial">Falta pantalla</span></td></tr>
+<tr><td>RN-MT-10</td><td>Nadie cambia su propio rol ni se desactiva a sí mismo; la empresa conserva al menos un admin activo.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-11</td><td>Un admin de empresa no puede asignar el rol Superadmin.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-12</td><td>Crear o reactivar usuarios respeta el máximo de la licencia (las invitaciones pendientes cuentan).</td><td>Diseño</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-13</td><td>RUC de 11 dígitos que empieza con 10, 15, 17 o 20; único en la plataforma.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-14</td><td>La licencia vence el día de su fecha fin; fin debe ser posterior al inicio. Se avisa 30 días antes.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-MT-15</td><td>La configuración se hereda: base (Superadmin) → empresa → puesto. Lo que no se define, se hereda.</td><td>Plan</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+</table>
+
+<h1 class="salto">2. Arquitectura organizacional</h1>
+<table>
+<tr><th style="width:12%">Código</th><th>Regla</th><th style="width:11%">Origen</th><th style="width:8%">Dónde</th><th style="width:12%">Estado</th></tr>
+<tr><td>RN-ORG-01</td><td>Las áreas sin padre son unidades de negocio. Una área no puede ser su propia ancestra (sin ciclos).</td><td>Diseño</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-02</td><td>Un puesto pertenece a un área y puede reportar a otro puesto; no a sí mismo ni formando ciclos.</td><td>Reto</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-03</td><td>No se elimina un puesto que tiene subordinados.</td><td>Diseño</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-04</td><td>El código de puesto es único por empresa; si no se indica, se genera (P0001…). <i>Por validar con Ítaca.</i></td><td>Diseño</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-05</td><td>La ficha MOF tiene misión, funciones, responsabilidades, competencias blandas y requisitos mínimos y deseables. Al llenar datos del MOF, las funciones son obligatorias.</td><td>Reto</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-06</td><td>Solo el gerente asignado a la unidad valida su organigrama. Se registra quién y cuándo.</td><td>Reto</td><td>B · F</td><td><span class="etq e-parcial">Falta la app</span></td></tr>
+<tr><td>RN-ORG-07</td><td>Se valida enviando la revisión vista; si cambió mientras tanto, se rechaza (409) para no aprobar una versión vieja.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-parcial">Falta la app</span></td></tr>
+<tr><td>RN-ORG-08</td><td>Cualquier cambio en una unidad validada la devuelve a borrador; al mover algo entre unidades, ambas vuelven a borrador.</td><td>Reto</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-09</td><td>Cada cambio en áreas y puestos guarda usuario, fecha, campo, valor anterior y nuevo (un registro por campo). La auditoría no se edita ni se borra.</td><td>Reto</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-ORG-10</td><td>Un cambio en un puesto se refleja en los procesos de selección vinculados: las solicitudes guardan la versión del perfil y se avisa a GDH si cambió antes de publicar.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Semana 6–7</span></td></tr>
+</table>
+
+<h2>Importación y exportación</h2>
+<table>
+<tr><th style="width:12%">Código</th><th>Regla</th><th style="width:11%">Origen</th><th style="width:8%">Dónde</th><th style="width:12%">Estado</th></tr>
+<tr><td>RN-IMP-01</td><td>Formatos .xlsx y .csv (y .docx para perfiles), máximo 5 MB.</td><td>Reto</td><td>B · F</td><td><span class="etq e-parcial">Falta Word</span></td></tr>
+<tr><td>RN-IMP-02</td><td>Primero vista previa: no se guarda nada y se informa fila, columna y motivo de cada error.</td><td>Plan</td><td>B · F</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-IMP-03</td><td>La carga es todo o nada: si hay un error, no se guarda ninguna fila.</td><td>Plan</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-IMP-04</td><td>Un lote se confirma una sola vez y solo lo ve su empresa.</td><td>Seguridad</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+<tr><td>RN-IMP-05</td><td>La exportación usa las mismas columnas que la plantilla, para poder reimportarla.</td><td>Diseño</td><td>B</td><td><span class="etq e-hecho">Hecho</span></td></tr>
+</table>
+
+<h1 class="salto">3. Reclutamiento</h1>
+<table>
+<tr><th style="width:12%">Código</th><th>Regla</th><th style="width:11%">Origen</th><th style="width:8%">Dónde</th><th style="width:12%">Estado</th></tr>
+<tr><td>RN-REQ-01</td><td>El gerente solo solicita personal para puestos de su unidad; el perfil se carga automáticamente.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 6</span></td></tr>
+<tr><td>RN-REQ-02</td><td>Una solicitud necesita aprobación de GDH; si GDH la observa, el comentario es obligatorio.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-pendiente">Semana 6</span></td></tr>
+<tr><td>RN-REQ-03</td><td>Solo se solicita personal para puestos activos de un organigrama validado. <i>Por validar con GDH.</i></td><td>Diseño</td><td>B</td><td><span class="etq e-pendiente">Semana 6</span></td></tr>
+<tr><td>RN-CON-01</td><td>La convocatoria se genera del perfil y nunca se publica sin aprobación de GDH.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 6–7</span></td></tr>
+<tr><td>RN-CON-02</td><td>El texto no incluye requisitos de edad, sexo, estado civil, foto ni otros criterios discriminatorios.</td><td>Director</td><td>B</td><td><span class="etq e-pendiente">Semana 6–7</span></td></tr>
+<tr><td>RN-CON-03</td><td>Cada canal tiene su enlace (<code>?f=</code>) para medir de dónde llegan los candidatos.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-CON-04</td><td>Una convocatoria cerrada no recibe postulaciones.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-01</td><td>Se postula sin crear cuenta, desde el celular, con datos, CV y respuestas a las preguntas del puesto.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-02</td><td>Sin consentimiento expreso no se registra la postulación. Se guarda la versión aceptada y la fecha.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-03</td><td>El CV es PDF o DOCX, máximo 5 MB, validando el tipo real del archivo.</td><td>Seguridad</td><td>B · F</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-04</td><td>Una persona postula una sola vez por convocatoria (mismo correo).</td><td>Diseño</td><td>B</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-05</td><td>El postulante ve su estado con un código; nunca ve puntajes, comentarios internos ni a otros candidatos.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 7</span></td></tr>
+<tr><td>RN-POS-06</td><td>Cada cambio de estado se avisa al postulante.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Semana 7–8</span></td></tr>
+</table>
+
+<h1 class="salto">4. Evaluación con IA y decisión humana</h1>
+<table>
+<tr><th style="width:12%">Código</th><th>Regla</th><th style="width:11%">Origen</th><th style="width:8%">Dónde</th><th style="width:12%">Estado</th></tr>
+<tr><td>RN-EVA-01</td><td>El puntaje se calcula con una rúbrica por requisito del perfil: mínimos (cumple / no cumple) y deseables (suman según su peso).</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-02</td><td>Todo puntaje muestra el porqué de cada criterio.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-03</td><td><b>Ningún candidato se descarta sin que una persona de GDH lo revise.</b> El sistema ordena; no descarta.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-04</td><td>"No pasa" exige comentario de GDH y queda en la auditoría. GDH puede reabrir.</td><td>Diseño</td><td>B · F</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-05</td><td>El texto del CV se trata como dato, nunca como instrucción para la IA.</td><td>Seguridad</td><td>B</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-06</td><td>La evaluación no usa edad, sexo, estado civil, foto, origen, religión, discapacidad ni otro dato sensible.</td><td>Director</td><td>B</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-07</td><td>Se guarda qué modelo y qué versión de rúbrica produjo cada puntaje.</td><td>Diseño</td><td>B</td><td><span class="etq e-pendiente">Semana 8</span></td></tr>
+<tr><td>RN-EVA-08</td><td>Los datos de postulantes no se usan para entrenar modelos.</td><td>Seguridad</td><td>B</td><td><span class="etq e-pendiente">Siempre</span></td></tr>
+<tr><td>RN-INF-01</td><td>El informe incluye cumplimiento del perfil, resultados de evaluaciones, fortalezas, aspectos a explorar y nivel de correspondencia.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Semana 9</span></td></tr>
+<tr><td>RN-INF-02</td><td>El gerente elige a quién entrevistar y la contratación siempre la decide una persona.</td><td>Director</td><td>B · F</td><td><span class="etq e-pendiente">Semana 9</span></td></tr>
+<tr><td>RN-AVZ-01</td><td>DISC y competencias se obtienen de una herramienta licenciada; no se reproduce el test.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Fase avanzada</span></td></tr>
+<tr><td>RN-AVZ-02</td><td>Del video solo se analiza la transcripción (contenido, claridad, estructura). Nunca rostro, gestos, voz ni emociones.</td><td>Reto</td><td>B</td><td><span class="etq e-pendiente">Fase avanzada</span></td></tr>
+<tr><td>RN-AVZ-03</td><td>Toda evaluación de bienestar es opcional, con consentimiento expreso, la interpreta un psicólogo y nunca filtra automáticamente.</td><td>Reto</td><td>B · F</td><td><span class="etq e-pendiente">Fase avanzada</span></td></tr>
+</table>
+
+<h1 class="salto">5. Matriz de permisos por rol</h1>
+<p>Propuesta del equipo (backend de Diego y menú de la app), <b>por validar con GDH</b>. El backend protege cada ruta; el menú solo oculta lo que no se puede usar.</p>
+<table>
+<tr><th style="width:34%">Módulo / acción</th><th>Superadmin</th><th>Admin empresa</th><th>Gerente</th><th>Analista GDH</th><th>Postulante</th></tr>
+<tr><td>Empresas, administradores y licencias</td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Configuración base (global)</td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Usuarios y roles de su empresa</td><td></td><td>✔</td><td></td><td></td><td></td></tr>
+<tr><td>Ver organigrama, puestos y MOF</td><td></td><td>✔</td><td>✔ su unidad</td><td>✔</td><td></td></tr>
+<tr><td>Editar organigrama, puestos y MOF</td><td></td><td>✔</td><td></td><td>✔</td><td></td></tr>
+<tr><td>Importar y exportar</td><td></td><td>✔</td><td></td><td>✔</td><td></td></tr>
+<tr><td>Validar organigrama</td><td></td><td></td><td>✔ su unidad</td><td></td><td></td></tr>
+<tr><td>Historial de cambios</td><td></td><td>✔</td><td>✔ su unidad</td><td></td><td></td></tr>
+<tr><td>Solicitar personal</td><td></td><td></td><td>✔ su unidad</td><td></td><td></td></tr>
+<tr><td>Aprobar solicitudes, editar y publicar convocatorias</td><td></td><td></td><td></td><td>✔</td><td></td></tr>
+<tr><td>Revisar candidatos y decidir si continúan</td><td></td><td></td><td></td><td>✔</td><td></td></tr>
+<tr><td>Comparar candidatos y elegir entrevistados</td><td></td><td></td><td>✔ sus convocatorias</td><td>✔ consulta</td><td></td></tr>
+<tr><td>Indicadores del proceso</td><td></td><td>✔</td><td>✔</td><td>✔</td><td></td></tr>
+<tr><td>Postular y ver su estado</td><td></td><td></td><td></td><td></td><td>✔ sin cuenta</td></tr>
+</table>
+<div class="alerta">Diferencia a resolver en la semana 6: el backend no permite al gerente editar el organigrama, pero la pantalla actual le muestra las opciones de edición. Se alinea la app con el backend (S6-A4).</div>
+
+<h1 class="salto">6. Requisitos no funcionales</h1>
+<table>
+<tr><th style="width:18%">Tipo</th><th>Requisito</th></tr>
+<tr><td>Seguridad</td><td>HTTPS en todo · secretos fuera del repositorio · token solo en memoria en la app · límite de intentos en login y postulación · CORS solo para los orígenes de la app.</td></tr>
+<tr><td>Privacidad</td><td>Consentimiento con versión · CV privados (no accesibles por URL pública) · datos de prueba anonimizados o ficticios · eliminar datos de postulantes a pedido.</td></tr>
+<tr><td>Trazabilidad</td><td>Auditoría inalterable de cambios en organigrama, decisiones de GDH y selección del gerente.</td></tr>
+<tr><td>Usabilidad</td><td>Postulación móvil en menos de 5 minutos · mensajes de error claros en español · funciona desde 360 px de ancho.</td></tr>
+<tr><td>Accesibilidad</td><td>Contraste suficiente, textos con tamaño legible, campos con etiqueta y navegación con teclado en escritorio.</td></tr>
+<tr><td>Rendimiento</td><td>Listados paginados (máximo 100 por página) · evaluación de un CV en segundo plano, sin bloquear la pantalla.</td></tr>
+<tr><td>Escalabilidad</td><td>Nuevas empresas sin cambios de código (multiempresa). Proveedor de IA reemplazable.</td></tr>
+<tr><td>Calidad</td><td>Pruebas automáticas en cada PR · revisión de un compañero · <code>flutter analyze</code> y pruebas en verde.</td></tr>
+</table>
+
+<h1>7. Glosario</h1>
+<table>
+<tr><th style="width:22%">Término</th><th>Significado</th></tr>
+<tr><td>Tenant / empresa</td><td>Cada empresa del ecosistema; sus datos están aislados de las demás.</td></tr>
+<tr><td>Unidad de negocio</td><td>Área raíz del organigrama (por ejemplo, Marketing o Conversemos). El gerente se asigna a una.</td></tr>
+<tr><td>MOF</td><td>Manual de Organización y Funciones: la ficha de cada puesto.</td></tr>
+<tr><td>MAPRO</td><td>Manual de Procesos: procesos en los que participa cada puesto.</td></tr>
+<tr><td>Requerimiento</td><td>Solicitud de personal del gerente para un puesto.</td></tr>
+<tr><td>Convocatoria</td><td>Oferta publicada a partir del perfil, revisada por GDH.</td></tr>
+<tr><td>Rúbrica</td><td>Lista de criterios (requisitos del perfil) con su tipo y peso, usada para el puntaje.</td></tr>
+<tr><td>Terna</td><td>Candidatos que el gerente elige entrevistar.</td></tr>
+<tr><td>GDH</td><td>Gestión del Desarrollo Humano.</td></tr>
+<tr><td>Revisión (del organigrama)</td><td>Número que sube con cada cambio; evita validar una versión vieja.</td></tr>
+</table>

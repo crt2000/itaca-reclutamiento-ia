@@ -1,0 +1,446 @@
+<section class="portada">
+  <div class="eq">Root Crew Code · Reto 8 · ItacaHackTeam</div>
+  <h1>Diagramas de clases</h1>
+  <div class="sub">Modelo del dominio (lo construido y lo que viene) y la estructura de clases del backend y de la app Flutter.</div>
+  <div class="meta">{{FECHA}} · Semana {{SEMANA}} de 12<br>Etiqueta verde: ya existe en el código · Etiqueta gris: se construye desde la semana 6</div>
+</section>
+
+<h1>Cómo leer estos diagramas</h1>
+<ul>
+<li>Cada caja es una clase (en el backend suele ser también una tabla). <code>+</code> es un dato visible; los métodos describen lo que la clase permite hacer.</li>
+<li><code>"1" --&gt; "*"</code> significa uno a muchos. Una línea con rombo (<code>*--</code>) indica que la parte no existe sin el todo.</li>
+<li>Toda clase de empresa lleva <code>tenantId</code>: así se aísla cada empresa. Los catálogos globales (roles, permisos, configuración base) no lo llevan.</li>
+<li>Los nombres siguen el código actual (<code>backend/app/modules/…</code> y <code>frontend/root_crew_mof/lib/features/…</code>).</li>
+</ul>
+
+<section class="horizontal">
+<h1 class="salto">1. Acceso multiempresa y seguridad <span class="etq e-hecho">Existe</span></h1>
+<div class="diagrama"><pre class="mermaid">
+classDiagram
+direction LR
+class Tenant {
+  +UUID id
+  +String nombre
+  +String ruc
+  +bool activa
+  +bool interna
+}
+class Licencia {
+  +Plan plan
+  +int maxUsuarios
+  +Date inicio
+  +Date fin
+  +estado() EstadoLicencia
+  +admiteUnoMas(activos) bool
+}
+class Usuario {
+  +UUID id
+  +UUID tenantId
+  +String email
+  +String passwordHash
+  +Rol rol
+  +int? unidadId
+  +bool activo
+  +DateTime ultimoAcceso
+}
+class Rol {
+  <<enumeration>>
+  superadmin
+  admin_empresa
+  gerente_unidad
+  analista_gdh
+  postulante
+}
+class Permiso {
+  +String codigo
+}
+class SesionAuth {
+  +UUID id
+  +String refreshHash
+  +int generation
+  +DateTime expiresAt
+  +DateTime? revokedAt
+  +rotar() SesionAuth
+  +revocar()
+}
+class Invitacion {
+  +String tokenHash
+  +DateTime expiresAt
+  +DateTime? usedAt
+  +activar(password)
+}
+class Consentimiento {
+  +String finalidad
+  +String version
+  +bool aceptado
+  +DateTime fecha
+}
+class ConfiguracionBase {
+  +String clave
+  +JSON valor
+  +int version
+}
+class ConfiguracionTenant {
+  +String clave
+  +JSON valor
+}
+class ConfiguracionPuesto {
+  +int puestoId
+  +String clave
+  +JSON valor
+}
+Tenant "1" --> "0..1" Licencia
+Tenant "1" --> "*" Usuario
+Usuario "*" --> "1" Rol
+Rol "*" --> "*" Permiso : role_permissions
+Usuario "1" --> "*" SesionAuth
+Usuario "1" --> "*" Invitacion
+Usuario "1" --> "*" Consentimiento
+ConfiguracionBase "1" <-- "*" ConfiguracionTenant : sobreescribe
+ConfiguracionTenant "1" <-- "*" ConfiguracionPuesto : sobreescribe
+Tenant "1" --> "*" ConfiguracionTenant
+</pre><div class="pie">Configuración efectiva = base → empresa → puesto (cada nivel sobreescribe al anterior).</div></div>
+
+<h1 class="salto">2. Arquitectura organizacional <span class="etq e-hecho">Existe</span></h1>
+<div class="diagrama"><pre class="mermaid">
+classDiagram
+direction LR
+class Area {
+  +int id
+  +UUID tenantId
+  +String nombre
+  +TipoArea tipo
+  +String? codigo
+  +int? areaPadreId
+  +bool activo
+  +esUnidadDeNegocio() bool
+}
+class TipoArea {
+  <<enumeration>>
+  unidad_negocio
+  gerencia
+  departamento
+  area
+  equipo
+}
+class Puesto {
+  +int id
+  +UUID tenantId
+  +String codigo
+  +String nombre
+  +int areaId
+  +int? reportaAPuestoId
+  +EstadoPuesto estado
+  +int version
+}
+class FichaMOF {
+  +String mision
+  +List~String~ funcionesPrincipales
+  +List~String~ responsabilidades
+  +List~String~ competenciasBlandas
+  +List~String~ requisitosMinimos
+  +List~String~ requisitosDeseables
+  +completitud() double
+}
+class ProcesoMAPRO {
+  +int id
+  +String codigo
+  +String nombre
+  +String descripcion
+}
+class PuestoProceso {
+  +RolEnProceso rol
+}
+class LoteImportacion {
+  +UUID id
+  +String archivoNombre
+  +Formato formato
+  +EstadoLote estado
+  +List~ErrorFila~ errores
+  +confirmar()
+}
+class ErrorFila {
+  +int fila
+  +String columna
+  +String mensaje
+}
+class ValidacionOrganigrama {
+  +int unidadId
+  +EstadoOrg estado
+  +int revision
+  +UUID? validadoPor
+  +DateTime? validadoEn
+  +validar(gerente, revision)
+  +volverABorrador()
+}
+class RegistroAuditoria {
+  +UUID id
+  +DateTime fecha
+  +UUID usuarioId
+  +String usuarioNombre
+  +Accion accion
+  +Entidad entidad
+  +String entidadId
+  +String? campo
+  +String? valorAnterior
+  +String? valorNuevo
+}
+Area "1" --> "*" Area : subáreas
+Area "1" --> "*" Puesto
+Area --> TipoArea
+Puesto "1" --> "*" Puesto : le reportan
+Puesto "1" *-- "0..1" FichaMOF
+Puesto "1" --> "*" PuestoProceso
+ProcesoMAPRO "1" --> "*" PuestoProceso
+LoteImportacion "1" *-- "*" ErrorFila
+Area "1" --> "0..1" ValidacionOrganigrama : unidad raíz
+RegistroAuditoria ..> Puesto : registra cambios
+RegistroAuditoria ..> Area : registra cambios
+</pre><div class="pie">Un registro de auditoría por campo modificado. Cualquier cambio en una unidad validada la devuelve a borrador y sube la revisión.</div></div>
+
+<h1 class="salto">3. Reclutamiento y evaluación <span class="etq e-pendiente">Semanas 6 a 9</span></h1>
+<div class="diagrama"><pre class="mermaid">
+classDiagram
+direction LR
+class Requerimiento {
+  +UUID id
+  +UUID tenantId
+  +int puestoId
+  +UUID solicitanteId
+  +String motivo
+  +int cantidad
+  +Date fechaRequerida
+  +int perfilVersion
+  +EstadoRequerimiento estado
+  +enviar()
+  +aprobar(gdh)
+  +observar(gdh, comentario)
+}
+class Convocatoria {
+  +UUID id
+  +String titulo
+  +String textoRedes
+  +String textoBolsa
+  +List~Pregunta~ preguntas
+  +String enlacePublico
+  +EstadoConvocatoria estado
+  +generarDesdePerfil()
+  +publicar()
+  +cerrar()
+}
+class Pregunta {
+  +String texto
+  +TipoRespuesta tipo
+  +bool obligatoria
+}
+class Postulante {
+  +UUID id
+  +String nombres
+  +String email
+  +String telefono
+}
+class Postulacion {
+  +UUID id
+  +String codigoSeguimiento
+  +String fuente
+  +EstadoPostulacion estado
+  +DateTime fecha
+  +avanzar(estado, responsable)
+}
+class Documento {
+  +String nombreArchivo
+  +String tipo
+  +int bytes
+  +String textoExtraido
+}
+class PerfilExtraido {
+  +List~Experiencia~ experiencia
+  +List~Formacion~ formacion
+  +List~String~ conocimientos
+}
+class Rubrica {
+  +int version
+  +List~Criterio~ criterios
+}
+class Criterio {
+  +String requisito
+  +TipoCriterio tipo
+  +int peso
+}
+class Evaluacion {
+  +int puntaje
+  +List~ResultadoCriterio~ detalle
+  +String modeloIA
+  +int rubricaVersion
+  +DateTime fecha
+}
+class ResultadoCriterio {
+  +String requisito
+  +bool cumple
+  +int puntos
+  +String porque
+}
+class RevisionGDH {
+  +UUID revisorId
+  +Decision decision
+  +String comentario
+  +DateTime fecha
+}
+class Informe {
+  +String cumplimientoPerfil
+  +List~String~ fortalezas
+  +List~String~ aspectosAExplorar
+  +NivelCorrespondencia nivel
+  +exportarPDF()
+}
+class Terna {
+  +List~UUID~ seleccionados
+  +UUID gerenteId
+  +DateTime fecha
+}
+class ResultadoDISC {
+  +String perfil
+  +String fuente
+}
+Requerimiento "1" --> "1" Convocatoria
+Convocatoria "1" *-- "*" Pregunta
+Convocatoria "1" --> "*" Postulacion
+Postulante "1" --> "*" Postulacion
+Postulacion "1" *-- "1..*" Documento
+Postulacion "1" --> "0..1" PerfilExtraido
+Postulacion "1" --> "0..1" Evaluacion
+Rubrica "1" *-- "*" Criterio
+Evaluacion "*" --> "1" Rubrica
+Evaluacion "1" *-- "*" ResultadoCriterio
+Postulacion "1" --> "*" RevisionGDH
+Postulacion "1" --> "0..1" Informe
+Postulacion "1" --> "0..1" ResultadoDISC : fase avanzada
+Convocatoria "1" --> "0..1" Terna
+</pre><div class="pie">Requerimiento guarda la versión del perfil con la que se pidió: si el puesto cambia, se sabe qué versión usa cada proceso.</div></div>
+
+<h2>Estados (enumeraciones)</h2>
+<table>
+<tr><th style="width:26%">Enumeración</th><th>Valores</th></tr>
+<tr><td>EstadoRequerimiento</td><td>borrador · enviada · aprobada · observada · cancelada</td></tr>
+<tr><td>EstadoConvocatoria</td><td>borrador · en_revision · publicada · cerrada</td></tr>
+<tr><td>EstadoPostulacion</td><td>recibida · en_revision · preseleccionada · no_continua · entrevista · finalista · cerrada</td></tr>
+<tr><td>Decision (GDH)</td><td>pasa · no_pasa · pendiente</td></tr>
+<tr><td>TipoCriterio</td><td>minimo (cumple / no cumple) · deseable (suma puntos)</td></tr>
+<tr><td>NivelCorrespondencia</td><td>alta · media · baja</td></tr>
+<tr><td>EstadoOrg</td><td>borrador · validado</td></tr>
+</table>
+
+<h1 class="salto">4. Backend: capas de un módulo</h1>
+<div class="diagrama"><pre class="mermaid">
+classDiagram
+direction LR
+class Router {
+  <<FastAPI APIRouter>>
+  +endpoint(request) Response
+}
+class Dependencias {
+  <<inyección>>
+  +usuarioActual() Usuario
+  +exigirPermiso(codigo)
+  +tenantDelToken() UUID
+}
+class Servicio {
+  <<reglas de negocio>>
+  +crear(datos)
+  +actualizar(id, datos)
+  +validarReglas()
+}
+class Repositorio {
+  <<acceso a datos>>
+  +listar(tenantId, filtros) Pagina
+  +obtener(tenantId, id)
+  +guardar(entidad)
+}
+class Modelo {
+  <<SQLAlchemy>>
+  +tenant_id
+}
+class Esquema {
+  <<Pydantic>>
+  +validar entrada y salida
+}
+class Auditoria {
+  +registrar(antes, despues, usuario)
+}
+class ProveedorIA {
+  <<interfaz>>
+  +completar(prompt, esquema) JSON
+}
+class ClaudeIA
+class IASimulada
+Router --> Dependencias
+Router --> Esquema
+Router --> Servicio
+Servicio --> Repositorio
+Servicio --> Auditoria
+Servicio --> ProveedorIA
+Repositorio --> Modelo
+ProveedorIA <|.. ClaudeIA
+ProveedorIA <|.. IASimulada
+</pre><div class="pie">El servicio nunca recibe la empresa como parámetro del usuario: la toma del token. La IA está detrás de una interfaz para desarrollar sin créditos y cambiar de proveedor.</div></div>
+
+<h1 class="salto">5. App Flutter: capas de una feature</h1>
+<div class="diagrama"><pre class="mermaid">
+classDiagram
+direction LR
+class Page {
+  <<presentation>>
+  +build(context) Widget
+}
+class Controller {
+  <<ChangeNotifier>>
+  +cargando bool
+  +error String?
+  +cargar()
+}
+class Repository {
+  <<domain · interfaz>>
+  +listar()
+  +guardar()
+}
+class RepositoryImpl {
+  <<data>>
+}
+class ApiCliente {
+  <<interfaz>>
+  +get()
+  +post()
+  +patch()
+  +delete()
+  +subirArchivo()
+  +descargar()
+}
+class HttpCliente {
+  <<dio · token · 401>>
+}
+class MockServidor {
+  <<datos de ejemplo>>
+}
+class Entorno {
+  <<composición>>
+  +serviciosPara(sesion) ServiciosSesion
+}
+class SesionController {
+  +iniciarSesion()
+  +cerrarSesion()
+  +renovar()
+}
+class Permisos {
+  +puedeVer(rol, modulo) bool
+}
+Page --> Controller
+Controller --> Repository
+Repository <|.. RepositoryImpl
+RepositoryImpl --> ApiCliente
+ApiCliente <|.. HttpCliente
+ApiCliente <|.. MockServidor
+Entorno --> RepositoryImpl : crea
+Entorno --> SesionController
+Page ..> Permisos : menú por rol
+</pre><div class="pie">USE_MOCK decide si el repositorio usa MockServidor (datos de ejemplo) o HttpCliente (API real). Las pantallas no cambian.</div></div>
+</section>
