@@ -31,6 +31,8 @@ MAX_PROFUNDIDAD = 1000
 
 def _commit(db: Session) -> None:
     try:
+        from app.modules.auth_tenant.audit import before_commit
+        before_commit(db)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -72,6 +74,8 @@ def listar_areas(
     solo_raiz: bool = False,
 ) -> dict:
     stmt = select(Area).where(Area.tenant_id == tenant_id)
+    if "org_area_scope" in db.info:
+        stmt = stmt.where(Area.id.in_(db.info["org_area_scope"]))
     if q:
         like = f"%{q.strip().lower()}%"
         stmt = stmt.where(or_(func.lower(Area.nombre).like(like), func.lower(Area.codigo).like(like)))
@@ -86,7 +90,7 @@ def listar_areas(
 
 def obtener_area(db: Session, tenant_id: uuid.UUID, area_id: int) -> Area:
     area = repo.get_area(db, tenant_id, area_id)
-    if not area:
+    if not area or ("org_area_scope" in db.info and area_id not in db.info["org_area_scope"]):
         raise NotFound(f"Área {area_id} no encontrada")
     return area
 
@@ -321,6 +325,8 @@ def listar_puestos(
     reporta_a_puesto_id: int | None = None,
 ) -> dict:
     stmt = _select_puestos(tenant_id)
+    if "org_area_scope" in db.info:
+        stmt = stmt.where(Puesto.area_id.in_(db.info["org_area_scope"]))
     if q:
         like = f"%{q.strip().lower()}%"
         stmt = stmt.where(or_(func.lower(Puesto.nombre).like(like), func.lower(Puesto.codigo).like(like)))
@@ -348,7 +354,10 @@ def listar_puestos(
 
 
 def detalle_puesto(db: Session, tenant_id: uuid.UUID, puesto_id: int) -> dict:
-    row = db.execute(_select_puestos(tenant_id).where(Puesto.id == puesto_id)).first()
+    stmt = _select_puestos(tenant_id).where(Puesto.id == puesto_id)
+    if "org_area_scope" in db.info:
+        stmt = stmt.where(Puesto.area_id.in_(db.info["org_area_scope"]))
+    row = db.execute(stmt).first()
     if not row:
         raise NotFound(f"Puesto {puesto_id} no encontrado")
     data = _fila_a_resumen(row)
@@ -359,7 +368,8 @@ def detalle_puesto(db: Session, tenant_id: uuid.UUID, puesto_id: int) -> dict:
 
 # ----------------------------------------------------------------- MOF
 def obtener_mof(db: Session, tenant_id: uuid.UUID, puesto_id: int) -> PuestoMOF:
-    if not repo.get_puesto(db, tenant_id, puesto_id):
+    p = repo.get_puesto(db, tenant_id, puesto_id)
+    if not p or ("org_area_scope" in db.info and p.area_id not in db.info["org_area_scope"]):
         raise NotFound(f"Puesto {puesto_id} no encontrado")
     mof = repo.get_mof(db, tenant_id, puesto_id)
     if not mof:
@@ -439,6 +449,10 @@ def eliminar_proceso(db: Session, tenant_id: uuid.UUID, proceso_id: int) -> None
 def organigrama(db: Session, tenant_id: uuid.UUID) -> list[dict]:
     areas = db.scalars(select(Area).where(Area.tenant_id == tenant_id).order_by(Area.nombre)).all()
     puestos = db.scalars(select(Puesto).where(Puesto.tenant_id == tenant_id).order_by(Puesto.nombre)).all()
+    if "org_area_scope" in db.info:
+        scope = db.info["org_area_scope"]
+        areas = [a for a in areas if a.id in scope]
+        puestos = [p for p in puestos if p.area_id in scope]
     nodos = {
         a.id: {
             "id": a.id,

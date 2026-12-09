@@ -2,6 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.modules.auth_tenant.middleware import jwt_middleware
+import app.modules.auth_tenant.scope  # registra defensa ORM
+from app.modules.auth_tenant.router import router as auth_router
 from app.core.errors import register_error_handlers
 from app.modules.org_mof.router import router as org_mof_router
 from app.modules.org_mof.router_importacion import router as org_importacion_router
@@ -9,13 +12,10 @@ from app.modules.org_mof.router_importacion import router as org_importacion_rou
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
-    description=(
-        "API del HUB Ítaca. Módulo `org_mof`: áreas, puestos, ficha MOF, procesos MAPRO, "
-        "importación/exportación Excel/CSV.\n\n"
-        "**Empresa (tenant):** mientras no esté el login JWT se usa un tenant de prueba fijo. "
-        "En desarrollo se puede enviar el header `X-Tenant-ID` para simular otra empresa."
-    ),
+    description="API multiempresa del HUB Ítaca. Autenticación Bearer JWT y control de acceso RBAC.",
 )
+
+app.middleware("http")(jwt_middleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,6 +27,7 @@ app.add_middleware(
 register_error_handlers(app)
 
 # Cada módulo registra su router aquí (auth_tenant, org_mof, ...)
+app.include_router(auth_router, prefix=settings.api_prefix)
 app.include_router(org_mof_router, prefix=settings.api_prefix)
 app.include_router(org_importacion_router, prefix=settings.api_prefix)
 

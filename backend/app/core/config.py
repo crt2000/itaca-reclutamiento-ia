@@ -11,11 +11,23 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./itaca_dev.db"
 
-    # Mientras no esté el módulo auth_tenant (JWT), todas las peticiones usan este tenant.
+    # Tenant de desarrollo para los scripts seed; nunca para autorización HTTP.
     dev_tenant_id: uuid.UUID = uuid.UUID("11111111-1111-1111-1111-111111111111")
-    # Solo desarrollo: permite enviar X-Tenant-ID para probar el aislamiento entre empresas.
-    # En producción debe ser false: el tenant sale SIEMPRE del token.
-    allow_tenant_header: bool = True
+    # Compatibilidad de configuración antigua: ya no se utiliza en rutas HTTP.
+    allow_tenant_header: bool = False
+
+    jwt_secret: str = ""
+    jwt_access_seconds: int = 900
+    jwt_refresh_seconds: int = 604800
+    jwt_issuer: str = "hub-itaca"
+    jwt_audience: str = "hub-itaca-api"
+    demo_mode: bool = False
+    redis_url: str = "redis://127.0.0.1:6380/0"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     # Importación
     import_max_bytes: int = 5 * 1024 * 1024

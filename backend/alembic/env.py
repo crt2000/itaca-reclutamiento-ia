@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.core.db import Base
+import app.modules.auth_tenant.models
 import app.modules.org_mof.models  # noqa: F401  (registra las tablas del módulo)
 
 config = context.config
