@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:root_crew_org_chart/features/org_chart/data/org_repository.dart';
 
@@ -10,7 +9,7 @@ import '../features/audit/data/auditoria_repository.dart';
 import '../features/auth_tenant/data/auth_tenant_repositories_impl.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dart';
-import '../features/org_chart/data/api/org_dio_api_client.dart';
+import '../features/org_chart/data/api/org_api_desde_cliente.dart';
 import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
@@ -18,6 +17,9 @@ import '../features/org_import_export/data/import_export_repository.dart';
 import '../features/organigrama/data/organigrama_api.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
 import '../features/organigrama/data/organigrama_remoto.dart';
+import '../features/recruitment/data/solicitudes_repository_api.dart';
+import '../features/recruitment/data/solicitudes_repository_memoria.dart';
+import '../features/recruitment/domain/solicitudes_repository.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -30,6 +32,7 @@ class Entorno {
     bool? accesoDeEjemplo,
     this.archivos = const ServicioArchivosFilePicker(),
     Future<String> Function(String ruta)? cargarTexto,
+    this.solicitudesDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -43,6 +46,8 @@ class Entorno {
   ///                        del backend de Dandy (cada empresa con su tenant_id).
   ///   MOCK_TOKEN_SEGUNDOS  vida del access token de ejemplo (por defecto 900)
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
+  ///   USE_MOCK_SOLICITUDES solicitudes de personal de ejemplo (S6-N3). Por defecto
+  ///                        true hasta que exista la API de Diego (S6-N1).
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const definido = bool.hasEnvironment('USE_MOCK_AUTH');
@@ -50,9 +55,11 @@ class Entorno {
     final accesoDeEjemplo = definido ? valor : config.usarMock;
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
     const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
+    const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     return Entorno(
       config: config,
       accesoDeEjemplo: accesoDeEjemplo,
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
       servidor: config.usarMock || accesoDeEjemplo
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
@@ -72,6 +79,12 @@ class Entorno {
 
   final ServicioArchivos archivos;
   final Future<String> Function(String ruta) _cargarTexto;
+
+  /// Solicitudes de personal en memoria (no la API de Diego).
+  final bool solicitudesDeEjemplo;
+
+  /// Solicitudes de ejemplo por usuario: se conservan entre inicios de sesión.
+  final Map<String, SolicitudesRepository> _solicitudesEjemplo = {};
 
   /// Puestos, importación y exportación usan datos de ejemplo.
   bool get datosDeEjemplo => config.usarMock && servidor != null;
@@ -134,6 +147,32 @@ class Entorno {
             ),
       archivos: archivos,
       datosDeEjemplo: datosDeEjemplo,
+      solicitudes: _solicitudes(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
+    );
+  }
+
+  /// S6-N3: solicitudes de personal del usuario de la sesión.
+  SolicitudesRepository _solicitudes(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (solicitudesDeEjemplo) {
+      return _solicitudesEjemplo.putIfAbsent(
+        '${sesion.tenantId}/${sesion.usuario.id}',
+        () => SolicitudesRepositoryMemoria(
+          solicitante: sesion.usuario.nombre,
+          conEjemplos: datosDeEjemplo,
+        ),
+      );
+    }
+    return SolicitudesRepositoryApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -182,31 +221,21 @@ class Entorno {
   }) {
     final s = servidor;
     if (!datosDeEjemplo || s == null) {
-      // API real: se reutiliza el cliente de Dayana, con un Dio que envía
-      // el token vigente y la empresa de la sesión.
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: config.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 20),
-        ),
-      )..interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (o, h) {
-              final t = token();
-              if (t != null) o.headers['Authorization'] = 'Bearer $t';
-              o.headers['X-Tenant-ID'] = sesion.tenantId;
-              h.next(o);
-            },
-            onError: (e, h) {
-              // Con login de ejemplo, el backend real no conoce el token:
-              // un 401 suyo no significa que la sesión venció.
-              if (e.response?.statusCode == 401 && !accesoDeEjemplo) alNoAutorizado();
-              h.next(e);
-            },
+      // API real (S6-A5): mismo cliente HTTP que login, usuarios y auditoría.
+      // Envía el token vigente; la empresa la saca el backend del token.
+      // Solo con login de ejemplo (USE_MOCK_AUTH=true) se manda X-Tenant-ID,
+      // porque el backend no conoce ese token; y un 401 suyo no significa
+      // que la sesión venció.
+      return OrgChartRepositoryImpl(
+        OrgApiDesdeCliente(
+          HttpCliente(
+            baseUrl: config.apiBaseUrl,
+            token: token,
+            tenantId: accesoDeEjemplo ? sesion.tenantId : null,
+            alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
           ),
-        );
-      return OrgChartRepositoryImpl(OrgDioApiClient(dio));
+        ),
+      );
     }
     final base = _orgEjemplo.putIfAbsent(sesion.tenantId, () {
       final ruta = _seedsPorEmpresa[sesion.tenantId];
@@ -239,6 +268,8 @@ class ServiciosSesion {
     required this.organigrama,
     required this.archivos,
     this.datosDeEjemplo = false,
+    this.solicitudes,
+    this.solicitudesDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -253,4 +284,10 @@ class ServiciosSesion {
 
   /// Puestos e importación usan datos de ejemplo (no el backend real).
   final bool datosDeEjemplo;
+
+  /// Solicitudes de personal (S6-N3). null = la sección no se muestra.
+  final SolicitudesRepository? solicitudes;
+
+  /// Las solicitudes usan datos de ejemplo (no la API de Diego).
+  final bool solicitudesDeEjemplo;
 }

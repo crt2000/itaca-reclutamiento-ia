@@ -8,7 +8,9 @@ import '../auth_tenant/domain/entities/sesion.dart';
 import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
+import '../org_chart/presentation/permisos_puestos.dart';
 import '../org_import_export/presentation/importacion_page.dart';
+import '../recruitment/presentation/mis_solicitudes_page.dart';
 import '../organigrama/presentation/organigrama_seccion.dart';
 import 'pagina_pendiente.dart';
 
@@ -31,6 +33,7 @@ class Destino {
 
 /// Opciones del menú que puede ver [rol], en orden.
 List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required bool modoEjemplo}) {
+  final solicitudes = s.solicitudes;
   final todos = [
     Destino(
       modulo: Modulo.empresas,
@@ -44,7 +47,11 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Puestos',
       icono: Icons.badge_outlined,
       iconoActivo: Icons.badge,
-      construir: (_) => PuestosPage(repositorio: s.orgChart, modoEjemplo: s.datosDeEjemplo),
+      construir: (_) => PuestosPage(
+        repositorio: s.orgChart,
+        modoEjemplo: s.datosDeEjemplo,
+        puedeEditar: puedeEditarPuestos(rol),
+      ),
     ),
     Destino(
       modulo: Modulo.organigrama,
@@ -53,6 +60,18 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       iconoActivo: Icons.account_tree,
       construir: (_) => OrganigramaSeccion(repositorio: s.organigrama, sesion: sesion),
     ),
+    if (solicitudes != null)
+      Destino(
+        modulo: Modulo.solicitudes,
+        etiqueta: 'Solicitudes',
+        icono: Icons.person_add_alt,
+        iconoActivo: Icons.person_add_alt_1,
+        construir: (_) => MisSolicitudesPage(
+          solicitudes: solicitudes,
+          puestos: s.orgChart,
+          modoEjemplo: modoEjemplo || s.solicitudesDeEjemplo,
+        ),
+      ),
     Destino(
       modulo: Modulo.importacion,
       etiqueta: 'Importar',

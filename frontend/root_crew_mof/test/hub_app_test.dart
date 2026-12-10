@@ -72,7 +72,7 @@ void main() {
     const esperado = {
       'superadmin@itaca.test': ['Empresas'],
       'admin@grupoitaca.test': ['Puestos', 'Organigrama', 'Importar', 'Historial', 'Usuarios'],
-      'gerente@grupoitaca.test': ['Puestos', 'Organigrama', 'Historial'],
+      'gerente@grupoitaca.test': ['Puestos', 'Organigrama', 'Solicitudes', 'Historial'],
       'analista@grupoitaca.test': ['Puestos', 'Organigrama', 'Importar'],
       'postulante@grupoitaca.test': ['Mi postulación'],
     };

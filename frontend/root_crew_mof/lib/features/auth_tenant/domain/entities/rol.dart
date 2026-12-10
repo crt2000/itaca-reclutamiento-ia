@@ -24,6 +24,7 @@ enum Modulo {
   usuarios,
   puestos,
   organigrama,
+  solicitudes,
   importacion,
   auditoria,
   postulacion,
@@ -46,7 +47,8 @@ class Permisos {
       Modulo.importacion,
       Modulo.auditoria,
     },
-    Rol.gerenteUnidad: {Modulo.puestos, Modulo.organigrama, Modulo.auditoria},
+    // S6-N3 (Dayana): el gerente solicita personal. Isabel agrega la bandeja de GDH (S6-N5).
+    Rol.gerenteUnidad: {Modulo.puestos, Modulo.organigrama, Modulo.solicitudes, Modulo.auditoria},
     Rol.analistaGdh: {Modulo.puestos, Modulo.organigrama, Modulo.importacion},
     Rol.postulante: {Modulo.postulacion},
   };
