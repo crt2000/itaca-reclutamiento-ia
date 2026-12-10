@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:root_crew_org_chart/features/org_chart/data/org_repository.dart';
 
@@ -10,7 +9,7 @@ import '../features/audit/data/auditoria_repository.dart';
 import '../features/auth_tenant/data/auth_tenant_repositories_impl.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dart';
-import '../features/org_chart/data/api/org_dio_api_client.dart';
+import '../features/org_chart/data/api/org_api_desde_cliente.dart';
 import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
@@ -168,31 +167,21 @@ class Entorno {
   }) {
     final s = servidor;
     if (!datosDeEjemplo || s == null) {
-      // API real: se reutiliza el cliente de Dayana, con un Dio que envía
-      // el token vigente y la empresa de la sesión.
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: config.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 20),
-        ),
-      )..interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (o, h) {
-              final t = token();
-              if (t != null) o.headers['Authorization'] = 'Bearer $t';
-              o.headers['X-Tenant-ID'] = sesion.tenantId;
-              h.next(o);
-            },
-            onError: (e, h) {
-              // Con login de ejemplo, el backend real no conoce el token:
-              // un 401 suyo no significa que la sesión venció.
-              if (e.response?.statusCode == 401 && !accesoDeEjemplo) alNoAutorizado();
-              h.next(e);
-            },
+      // API real (S6-A5): mismo cliente HTTP que login, usuarios y auditoría.
+      // Envía el token vigente; la empresa la saca el backend del token.
+      // Solo con login de ejemplo (USE_MOCK_AUTH=true) se manda X-Tenant-ID,
+      // porque el backend no conoce ese token; y un 401 suyo no significa
+      // que la sesión venció.
+      return OrgChartRepositoryImpl(
+        OrgApiDesdeCliente(
+          HttpCliente(
+            baseUrl: config.apiBaseUrl,
+            token: token,
+            tenantId: accesoDeEjemplo ? sesion.tenantId : null,
+            alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
           ),
-        );
-      return OrgChartRepositoryImpl(OrgDioApiClient(dio));
+        ),
+      );
     }
     final base = _orgEjemplo.putIfAbsent(sesion.tenantId, () {
       final ruta = _seedsPorEmpresa[sesion.tenantId];
