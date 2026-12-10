@@ -16,6 +16,7 @@ class AuthJson {
         tenantId: JsonLectura.texto(j['tenant_id']),
         activo: j['activo'] as bool? ?? true,
         ultimoAcceso: JsonLectura.fecha(j['ultimo_acceso']),
+        unidadId: j['unidad_id'] == null ? null : JsonLectura.entero(j['unidad_id']),
       );
 
   /// Respuesta de /auth/login y /auth/refresh.

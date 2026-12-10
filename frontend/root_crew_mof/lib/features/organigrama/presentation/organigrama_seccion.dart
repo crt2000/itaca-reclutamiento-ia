@@ -24,6 +24,8 @@ class _OrganigramaSeccionState extends State<OrganigramaSeccion> {
   late final OrgChartController _c = OrgChartController(widget.repositorio)
     ..rol = rolParaOrganigrama(widget.sesion.usuario.rol.name)
     ..usuario = widget.sesion.usuario.nombre
+    // Con la API real el gerente solo consulta y valida (matriz RBAC).
+    ..gerenteEdita = widget.repositorio is! OrgRepoRemoto
     ..cargar();
 
   @override

@@ -15,7 +15,9 @@ import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
+import '../features/organigrama/data/organigrama_api.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
+import '../features/organigrama/data/organigrama_remoto.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -112,12 +114,24 @@ class Entorno {
       auditoria: AuditoriaRepository(acceso),
       importExport: ImportExportRepository(api(ejemplo: datosDeEjemplo)),
       orgChart: orgChart,
-      organigrama: OrganigramaDesdePuestos(
-        orgChart,
-        nombreEmpresa: sesion.tenantNombre,
-        memoria: _memoriasOrganigrama.putIfAbsent(sesion.tenantId, MemoriaOrganigrama.new),
-        alCambiar: _auditarOrganigrama(sesion),
-      ),
+      // Con login y puestos reales el organigrama usa la API (estado, validación
+      // y guardado). Si algo es de ejemplo, se conserva el borrador en memoria.
+      organigrama: accesoDeEjemplo || datosDeEjemplo
+          ? OrganigramaDesdePuestos(
+              orgChart,
+              nombreEmpresa: sesion.tenantNombre,
+              memoria:
+                  _memoriasOrganigrama.putIfAbsent(sesion.tenantId, MemoriaOrganigrama.new),
+              alCambiar: _auditarOrganigrama(sesion),
+            )
+          : OrganigramaRemoto(
+              orgChart,
+              OrganigramaApi(api(ejemplo: false)),
+              nombreEmpresa: sesion.tenantNombre,
+              usuarioId: sesion.usuario.id,
+              usuarioNombre: sesion.usuario.nombre,
+              unidadId: sesion.usuario.unidadId,
+            ),
       archivos: archivos,
       datosDeEjemplo: datosDeEjemplo,
     );
