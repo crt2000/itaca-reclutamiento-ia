@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../data/org_repository.dart';
 import '../domain/org_models.dart';
@@ -16,6 +16,11 @@ class OrgChartController extends ChangeNotifier {
   /// Rol simulado hasta integrar el login de Isabel/Diego.
   RolUsuario rol = RolUsuario.gerenteUnidad;
   String usuario = 'Gerente Demo';
+
+  /// Acción extra que la app integrada muestra en la ficha de un puesto
+  /// (por ejemplo "Solicitar personal"). Devuelve null si no aplica a ese nodo.
+  /// La demo suelta no la define y no muestra nada.
+  Widget? Function(BuildContext context, OrgNodo puesto)? accionPuesto;
 
   int _seq = 1000;
 

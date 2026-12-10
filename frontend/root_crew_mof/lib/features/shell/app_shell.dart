@@ -58,7 +58,14 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Organigrama',
       icono: Icons.account_tree_outlined,
       iconoActivo: Icons.account_tree,
-      construir: (_) => OrganigramaSeccion(repositorio: s.organigrama, sesion: sesion),
+      construir: (_) => OrganigramaSeccion(
+        repositorio: s.organigrama,
+        sesion: sesion,
+        puestos: s.orgChart,
+        // S6-N4: solo el gerente solicita personal (y solo si el módulo existe).
+        solicitudes: rol == Rol.gerenteUnidad ? solicitudes : null,
+        solicitudesDeEjemplo: modoEjemplo || s.solicitudesDeEjemplo,
+      ),
     ),
     if (solicitudes != null)
       Destino(
