@@ -15,6 +15,9 @@ import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
+import '../features/recruitment/data/solicitudes_repository_api.dart';
+import '../features/recruitment/data/solicitudes_repository_memoria.dart';
+import '../features/recruitment/domain/solicitudes_repository.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -27,6 +30,7 @@ class Entorno {
     bool? accesoDeEjemplo,
     this.archivos = const ServicioArchivosFilePicker(),
     Future<String> Function(String ruta)? cargarTexto,
+    this.solicitudesDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -40,6 +44,8 @@ class Entorno {
   ///                        del backend de Dandy (cada empresa con su tenant_id).
   ///   MOCK_TOKEN_SEGUNDOS  vida del access token de ejemplo (por defecto 900)
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
+  ///   USE_MOCK_SOLICITUDES solicitudes de personal de ejemplo (S6-N3). Por defecto
+  ///                        true hasta que exista la API de Diego (S6-N1).
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const definido = bool.hasEnvironment('USE_MOCK_AUTH');
@@ -47,9 +53,11 @@ class Entorno {
     final accesoDeEjemplo = definido ? valor : config.usarMock;
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
     const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
+    const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     return Entorno(
       config: config,
       accesoDeEjemplo: accesoDeEjemplo,
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
       servidor: config.usarMock || accesoDeEjemplo
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
@@ -69,6 +77,12 @@ class Entorno {
 
   final ServicioArchivos archivos;
   final Future<String> Function(String ruta) _cargarTexto;
+
+  /// Solicitudes de personal en memoria (no la API de Diego).
+  final bool solicitudesDeEjemplo;
+
+  /// Solicitudes de ejemplo por usuario: se conservan entre inicios de sesión.
+  final Map<String, SolicitudesRepository> _solicitudesEjemplo = {};
 
   /// Puestos, importación y exportación usan datos de ejemplo.
   bool get datosDeEjemplo => config.usarMock && servidor != null;
@@ -119,6 +133,32 @@ class Entorno {
       ),
       archivos: archivos,
       datosDeEjemplo: datosDeEjemplo,
+      solicitudes: _solicitudes(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
+    );
+  }
+
+  /// S6-N3: solicitudes de personal del usuario de la sesión.
+  SolicitudesRepository _solicitudes(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (solicitudesDeEjemplo) {
+      return _solicitudesEjemplo.putIfAbsent(
+        '${sesion.tenantId}/${sesion.usuario.id}',
+        () => SolicitudesRepositoryMemoria(
+          solicitante: sesion.usuario.nombre,
+          conEjemplos: datosDeEjemplo,
+        ),
+      );
+    }
+    return SolicitudesRepositoryApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -214,6 +254,8 @@ class ServiciosSesion {
     required this.organigrama,
     required this.archivos,
     this.datosDeEjemplo = false,
+    this.solicitudes,
+    this.solicitudesDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -228,4 +270,10 @@ class ServiciosSesion {
 
   /// Puestos e importación usan datos de ejemplo (no el backend real).
   final bool datosDeEjemplo;
+
+  /// Solicitudes de personal (S6-N3). null = la sección no se muestra.
+  final SolicitudesRepository? solicitudes;
+
+  /// Las solicitudes usan datos de ejemplo (no la API de Diego).
+  final bool solicitudesDeEjemplo;
 }

@@ -7,9 +7,13 @@ import 'comunes.dart';
 
 /// Ficha de lectura del puesto con su MOF (la "ficha ejecutiva").
 class FichaPuestoView extends StatelessWidget {
-  const FichaPuestoView({super.key, required this.puesto});
+  const FichaPuestoView({super.key, required this.puesto, this.desplazable = true});
 
   final PuestoDetalle puesto;
+
+  /// false: se dibuja como columna, para meterla dentro de otra lista
+  /// (p. ej. en "Solicitar personal", en celular).
+  final bool desplazable;
 
   @override
   Widget build(BuildContext context) {
@@ -108,51 +112,56 @@ class FichaPuestoView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, restricciones) {
         final dosColumnas = restricciones.maxWidth >= 760;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          children: [
-            encabezado,
-            const SizedBox(height: 16),
-            if (mof == null) ...[
-              Card(
-                color: tema.colorScheme.errorContainer,
-                child: ListTile(
-                  leading: Icon(Icons.warning_amber_rounded,
-                      color: tema.colorScheme.onErrorContainer),
-                  title: Text(
-                    'Este puesto aún no tiene ficha MOF.',
-                    style: TextStyle(color: tema.colorScheme.onErrorContainer),
-                  ),
-                  subtitle: Text(
-                    'Usa "Editar" para completarla.',
-                    style: TextStyle(color: tema.colorScheme.onErrorContainer),
-                  ),
+        final contenido = <Widget>[
+          encabezado,
+          const SizedBox(height: 16),
+          if (mof == null) ...[
+            Card(
+              color: tema.colorScheme.errorContainer,
+              child: ListTile(
+                leading: Icon(Icons.warning_amber_rounded,
+                    color: tema.colorScheme.onErrorContainer),
+                title: Text(
+                  'Este puesto aún no tiene ficha MOF.',
+                  style: TextStyle(color: tema.colorScheme.onErrorContainer),
+                ),
+                subtitle: Text(
+                  'Usa "Editar" para completarla.',
+                  style: TextStyle(color: tema.colorScheme.onErrorContainer),
                 ),
               ),
-              const SizedBox(height: 16),
-            ],
-            if (dosColumnas)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: ColumnaEspaciada(children: izquierda)),
-                  const SizedBox(width: 16),
-                  Expanded(child: ColumnaEspaciada(children: derecha)),
-                ],
-              )
-            else
-              ColumnaEspaciada(children: [...izquierda, ...derecha]),
-            if (mof != null && mof.version != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Ficha MOF versión ${mof.version} · '
-                'actualizada el ${formatearFechaHora(mof.actualizadoEn)}',
-                style: tema.textTheme.bodySmall
-                    ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-              ),
-            ],
+            ),
+            const SizedBox(height: 16),
           ],
-        );
+          if (dosColumnas)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: ColumnaEspaciada(children: izquierda)),
+                const SizedBox(width: 16),
+                Expanded(child: ColumnaEspaciada(children: derecha)),
+              ],
+            )
+          else
+            ColumnaEspaciada(children: [...izquierda, ...derecha]),
+          if (mof != null && mof.version != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Ficha MOF versión ${mof.version} · '
+              'actualizada el ${formatearFechaHora(mof.actualizadoEn)}',
+              style: tema.textTheme.bodySmall
+                  ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ];
+        const relleno = EdgeInsets.fromLTRB(16, 16, 16, 32);
+        if (!desplazable) {
+          return Padding(
+            padding: relleno,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: contenido),
+          );
+        }
+        return ListView(padding: relleno, children: contenido);
       },
     );
   }
