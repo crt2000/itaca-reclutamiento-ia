@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:root_crew_org_chart/features/org_chart/data/org_repository.dart';
 
@@ -10,7 +9,7 @@ import '../features/audit/data/auditoria_repository.dart';
 import '../features/auth_tenant/data/auth_tenant_repositories_impl.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dart';
-import '../features/org_chart/data/api/org_dio_api_client.dart';
+import '../features/org_chart/data/api/org_api_desde_cliente.dart';
 import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
@@ -29,7 +28,8 @@ class Entorno {
     bool? accesoDeEjemplo,
     this.archivos = const ServicioArchivosFilePicker(),
     Future<String> Function(String ruta)? cargarTexto,
-  })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
+  })  : accesoDeEjemplo =
+            (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
   /// Lee la configuración de `--dart-define`.
@@ -45,7 +45,8 @@ class Entorno {
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
-    const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
+    const sesion =
+        int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
     return Entorno(
       config: config,
       servidor: config.usarMock
@@ -79,13 +80,15 @@ class Entorno {
 
   static const _seedsPorEmpresa = {
     '11111111-1111-1111-1111-111111111111': OrgMockApi.rutaSeed,
-    '22222222-2222-2222-2222-222222222222': 'assets/mock/org_mof_mock_andina.json',
+    '22222222-2222-2222-2222-222222222222':
+        'assets/mock/org_mof_mock_andina.json',
   };
 
   /// Borrador y validación del organigrama por empresa (mientras la app esté abierta).
   final Map<String, MemoriaOrganigrama> _memoriasOrganigrama = {};
 
-  late final AuthRepository auth = AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
+  late final AuthRepository auth =
+      AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
 
   /// Repositorios de una sesión. Todos envían el token vigente y quedan
   /// limitados a la empresa del usuario.
@@ -100,7 +103,8 @@ class Entorno {
           alNoAutorizado: alNoAutorizado,
         );
     final acceso = api(ejemplo: accesoDeEjemplo);
-    final orgChart = _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
+    final orgChart =
+        _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
     return ServiciosSesion(
       empresas: EmpresasRepositoryImpl(acceso),
       usuarios: UsuariosRepositoryImpl(acceso),
@@ -111,7 +115,8 @@ class Entorno {
       organigrama: OrganigramaDesdePuestos(
         orgChart,
         nombreEmpresa: sesion.tenantNombre,
-        memoria: _memoriasOrganigrama.putIfAbsent(sesion.tenantId, MemoriaOrganigrama.new),
+        memoria: _memoriasOrganigrama.putIfAbsent(
+            sesion.tenantId, MemoriaOrganigrama.new),
         alCambiar: _auditarOrganigrama(sesion),
       ),
       archivos: archivos,
@@ -125,7 +130,8 @@ class Entorno {
     void Function()? alNoAutorizado,
   }) {
     final s = servidor;
-    if (ejemplo && s != null) return s.cliente(token: token, alNoAutorizado: alNoAutorizado);
+    if (ejemplo && s != null)
+      return s.cliente(token: token, alNoAutorizado: alNoAutorizado);
     return HttpCliente(
       baseUrl: config.apiBaseUrl,
       token: token,
@@ -162,28 +168,18 @@ class Entorno {
   }) {
     final s = servidor;
     if (!datosDeEjemplo || s == null) {
-      // API real: se reutiliza el cliente de Dayana, con un Dio que envía
-      // el token vigente (el backend toma la empresa del token).
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: config.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 20),
-        ),
-      )..interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (o, h) {
-              final t = token();
-              if (t != null) o.headers['Authorization'] = 'Bearer $t';
-              h.next(o);
-            },
-            onError: (e, h) {
-              if (e.response?.statusCode == 401) alNoAutorizado();
-              h.next(e);
-            },
+      // API real: mismo cliente HTTP que login, usuarios y auditoría.
+      // Envía el token vigente; la empresa la saca el backend del token
+      // (RN-MT-02), por eso ya no se manda X-Tenant-ID.
+      return OrgChartRepositoryImpl(
+        OrgApiDesdeCliente(
+          HttpCliente(
+            baseUrl: config.apiBaseUrl,
+            token: token,
+            alNoAutorizado: alNoAutorizado,
           ),
-        );
-      return OrgChartRepositoryImpl(OrgDioApiClient(dio));
+        ),
+      );
     }
     final base = _orgEjemplo.putIfAbsent(sesion.tenantId, () {
       final ruta = _seedsPorEmpresa[sesion.tenantId];

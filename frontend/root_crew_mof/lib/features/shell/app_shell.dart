@@ -10,6 +10,7 @@ import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
 import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
+import '../org_chart/presentation/permisos_puestos.dart';
 import '../org_import_export/presentation/importacion_page.dart';
 import '../organigrama/presentation/organigrama_seccion.dart';
 import '../solicitudes/presentation/solicitudes_page.dart';
@@ -47,7 +48,11 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Puestos',
       icono: Icons.badge_outlined,
       iconoActivo: Icons.badge,
-      construir: (_) => PuestosPage(repositorio: s.orgChart, modoEjemplo: s.datosDeEjemplo),
+      construir: (_) => PuestosPage(
+        repositorio: s.orgChart,
+        modoEjemplo: s.datosDeEjemplo,
+        puedeEditar: puedeEditarPuestos(rol),
+      ),
     ),
     Destino(
       modulo: Modulo.organigrama,

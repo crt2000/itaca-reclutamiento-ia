@@ -19,12 +19,16 @@ class PuestosPage extends StatefulWidget {
     super.key,
     required this.repositorio,
     this.modoEjemplo = false,
+    this.puedeEditar = true,
   });
 
   final OrgChartRepository repositorio;
 
   /// Muestra la etiqueta "Datos de ejemplo" cuando se usa el mock.
   final bool modoEjemplo;
+
+  /// false: solo consulta (Gerente de Unidad). Oculta crear, editar y eliminar.
+  final bool puedeEditar;
 
   @override
   State<PuestosPage> createState() => _PuestosPageState();
@@ -96,7 +100,11 @@ class _PuestosPageState extends State<PuestosPage> {
     }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => PuestoDetallePage(repositorio: widget.repositorio, puestoId: id),
+        builder: (_) => PuestoDetallePage(
+          repositorio: widget.repositorio,
+          puestoId: id,
+          puedeEditar: widget.puedeEditar,
+        ),
       ),
     );
     if (mounted) await _c.recargar();
@@ -149,11 +157,13 @@ class _PuestosPageState extends State<PuestosPage> {
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _abrirFormulario(),
-            icon: const Icon(Icons.add),
-            label: const Text('Nuevo puesto'),
-          ),
+          floatingActionButton: widget.puedeEditar
+              ? FloatingActionButton.extended(
+                  onPressed: () => _abrirFormulario(),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuevo puesto'),
+                )
+              : null,
           body: escritorio
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,6 +321,7 @@ class _PuestosPageState extends State<PuestosPage> {
       repositorio: widget.repositorio,
       puestoId: id,
       embebido: true,
+      puedeEditar: widget.puedeEditar,
       onEditar: () => _abrirFormulario(puestoId: id),
       onEliminado: () {
         setState(() => _seleccionado = null);
