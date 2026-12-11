@@ -1,0 +1,6130 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HUB Ítaca API",
+    "description": "API multiempresa del HUB Ítaca. Autenticación Bearer JWT y control de acceso RBAC.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Refresh",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/activar": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Activar",
+        "operationId": "activar_api_v1_auth_activar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Activate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants": {
+      "get": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Tenants",
+        "operationId": "tenants_api_v1_tenants_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TenantOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Create Tenant",
+        "operationId": "create_tenant_api_v1_tenants_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{id}/administrador": {
+      "post": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "Admin",
+        "operationId": "admin_api_v1_tenants__id__administrador_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{id}/licencia": {
+      "put": {
+        "tags": [
+          "Empresas"
+        ],
+        "summary": "License",
+        "operationId": "license_api_v1_tenants__id__licencia_put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Users",
+        "operationId": "users_api_v1_usuarios_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "rol",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "superadmin",
+                    "admin_empresa",
+                    "gerente_unidad",
+                    "analista_gdh",
+                    "postulante"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rol"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_UserOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Create User",
+        "operationId": "create_user_api_v1_usuarios_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "patch": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Update User",
+        "operationId": "update_user_api_v1_usuarios__id__patch",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracion/base/{clave}": {
+      "put": {
+        "tags": [
+          "Configuración"
+        ],
+        "summary": "Put Base",
+        "operationId": "put_base_api_v1_configuracion_base__clave__put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,79}$",
+              "title": "Clave"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracion/base": {
+      "get": {
+        "tags": [
+          "Configuración"
+        ],
+        "summary": "List Base",
+        "operationId": "list_base_api_v1_configuracion_base_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Base Api V1 Configuracion Base Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
+    "/api/v1/configuracion/empresa/{clave}": {
+      "put": {
+        "tags": [
+          "Configuración"
+        ],
+        "summary": "Put Config",
+        "operationId": "put_config_api_v1_configuracion_empresa__clave__put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,79}$",
+              "title": "Clave"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracion/puestos/{puesto_id}/{clave}": {
+      "put": {
+        "tags": [
+          "Configuración"
+        ],
+        "summary": "Put Position",
+        "operationId": "put_position_api_v1_configuracion_puestos__puesto_id___clave__put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          },
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,79}$",
+              "title": "Clave"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/configuracion/efectiva/{clave}": {
+      "get": {
+        "tags": [
+          "Configuración"
+        ],
+        "summary": "Effective",
+        "operationId": "effective_api_v1_configuracion_efectiva__clave__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,79}$",
+              "title": "Clave"
+            }
+          },
+          {
+            "name": "puesto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/consentimientos": {
+      "post": {
+        "tags": [
+          "Consentimientos"
+        ],
+        "summary": "Consent",
+        "operationId": "consent_api_v1_consentimientos_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Consentimientos"
+        ],
+        "summary": "Consents",
+        "operationId": "consents_api_v1_consentimientos_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ConsentOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/org/auditoria": {
+      "get": {
+        "tags": [
+          "Auditoría"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_org_auditoria_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "usuario",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Usuario"
+            }
+          },
+          {
+            "name": "entidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "area",
+                    "puesto",
+                    "organigrama"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entidad"
+            }
+          },
+          {
+            "name": "accion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "crear",
+                    "editar",
+                    "eliminar",
+                    "validar",
+                    "importar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accion"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/org/organigrama/estado": {
+      "get": {
+        "tags": [
+          "Validación"
+        ],
+        "summary": "Org Status",
+        "operationId": "org_status_api_v1_org_organigrama_estado_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "unidad_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Unidad Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/org/organigrama/validar": {
+      "post": {
+        "tags": [
+          "Validación"
+        ],
+        "summary": "Validate",
+        "operationId": "validate_api_v1_org_organigrama_validar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/areas": {
+      "get": {
+        "tags": [
+          "Áreas"
+        ],
+        "summary": "Listar áreas",
+        "operationId": "listar_areas_api_v1_org_areas_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Busca en nombre o código",
+              "title": "Q"
+            },
+            "description": "Busca en nombre o código"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "unidad_negocio",
+                    "gerencia",
+                    "departamento",
+                    "area",
+                    "equipo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "name": "area_padre_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo hijas directas de esta área",
+              "title": "Area Padre Id"
+            },
+            "description": "Solo hijas directas de esta área"
+          },
+          {
+            "name": "solo_raiz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Solo áreas sin padre (unidades de negocio)",
+              "default": false,
+              "title": "Solo Raiz"
+            },
+            "description": "Solo áreas sin padre (unidades de negocio)"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AreaOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Áreas"
+        ],
+        "summary": "Crear área",
+        "operationId": "crear_area_api_v1_org_areas_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/areas/{area_id}": {
+      "get": {
+        "tags": [
+          "Áreas"
+        ],
+        "summary": "Obtener área",
+        "operationId": "obtener_area_api_v1_org_areas__area_id__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Area Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Áreas"
+        ],
+        "summary": "Editar área (parcial)",
+        "operationId": "actualizar_area_api_v1_org_areas__area_id__patch",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Area Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Áreas"
+        ],
+        "summary": "Eliminar área",
+        "operationId": "eliminar_area_api_v1_org_areas__area_id__delete",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Area Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/puestos": {
+      "get": {
+        "tags": [
+          "Puestos"
+        ],
+        "summary": "Listar puestos",
+        "operationId": "listar_puestos_api_v1_org_puestos_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Busca en nombre o código",
+              "title": "Q"
+            },
+            "description": "Busca en nombre o código"
+          },
+          {
+            "name": "area_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtrar por área o unidad de negocio",
+              "title": "Area Id"
+            },
+            "description": "Filtrar por área o unidad de negocio"
+          },
+          {
+            "name": "incluir_subareas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Con area_id: incluye los puestos de sus subáreas",
+              "default": false,
+              "title": "Incluir Subareas"
+            },
+            "description": "Con area_id: incluye los puestos de sus subáreas"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activo",
+                    "inactivo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "reporta_a_puesto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reporta A Puesto Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PuestoResumen_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Puestos"
+        ],
+        "summary": "Crear puesto (opcionalmente con su ficha MOF y procesos)",
+        "operationId": "crear_puesto_api_v1_org_puestos_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PuestoCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PuestoDetalle"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/puestos/{puesto_id}": {
+      "get": {
+        "tags": [
+          "Puestos"
+        ],
+        "summary": "Detalle del puesto",
+        "operationId": "obtener_puesto_api_v1_org_puestos__puesto_id__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PuestoDetalle"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Puestos"
+        ],
+        "summary": "Editar puesto (parcial)",
+        "operationId": "actualizar_puesto_api_v1_org_puestos__puesto_id__patch",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PuestoUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PuestoDetalle"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Puestos"
+        ],
+        "summary": "Eliminar puesto",
+        "operationId": "eliminar_puesto_api_v1_org_puestos__puesto_id__delete",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/puestos/{puesto_id}/mof": {
+      "get": {
+        "tags": [
+          "Ficha MOF"
+        ],
+        "summary": "Obtener ficha MOF",
+        "operationId": "obtener_mof_api_v1_org_puestos__puesto_id__mof_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MOFOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Ficha MOF"
+        ],
+        "summary": "Crear o reemplazar la ficha MOF (sube la versión)",
+        "operationId": "guardar_mof_api_v1_org_puestos__puesto_id__mof_put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MOFIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MOFOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/puestos/{puesto_id}/procesos": {
+      "get": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Procesos MAPRO del puesto",
+        "operationId": "procesos_del_puesto_api_v1_org_puestos__puesto_id__procesos_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcesoVinculadoOut"
+                  },
+                  "title": "Response Procesos Del Puesto Api V1 Org Puestos  Puesto Id  Procesos Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Reemplazar los procesos MAPRO vinculados al puesto",
+        "operationId": "reemplazar_procesos_api_v1_org_puestos__puesto_id__procesos_put",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "puesto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Puesto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProcesoVinculo"
+                },
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcesoVinculadoOut"
+                  },
+                  "title": "Response Reemplazar Procesos Api V1 Org Puestos  Puesto Id  Procesos Put"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/procesos": {
+      "get": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Listar procesos",
+        "operationId": "listar_procesos_api_v1_org_procesos_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ProcesoOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Crear proceso",
+        "operationId": "crear_proceso_api_v1_org_procesos_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcesoCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcesoOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/procesos/{proceso_id}": {
+      "get": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Obtener proceso",
+        "operationId": "obtener_proceso_api_v1_org_procesos__proceso_id__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proceso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proceso Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcesoOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Editar proceso",
+        "operationId": "actualizar_proceso_api_v1_org_procesos__proceso_id__patch",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proceso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proceso Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcesoUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcesoOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Procesos MAPRO"
+        ],
+        "summary": "Eliminar proceso",
+        "operationId": "eliminar_proceso_api_v1_org_procesos__proceso_id__delete",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proceso_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proceso Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/org/organigrama": {
+      "get": {
+        "tags": [
+          "Organigrama"
+        ],
+        "summary": "Árbol de áreas con sus puestos (solo lectura, para el visualizador)",
+        "operationId": "obtener_organigrama_api_v1_org_organigrama_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NodoArea"
+                  },
+                  "type": "array",
+                  "title": "Response Obtener Organigrama Api V1 Org Organigrama Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe (o pertenece a otra empresa)"
+          },
+          "409": {
+            "description": "Conflicto: código duplicado o registro con dependencias"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/importacion/plantilla": {
+      "get": {
+        "tags": [
+          "Importación y exportación"
+        ],
+        "summary": "Descargar la plantilla oficial de importación",
+        "operationId": "descargar_plantilla_api_v1_org_importacion_plantilla_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "csv"
+              ],
+              "type": "string",
+              "default": "xlsx",
+              "title": "Formato"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo para descargar",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/org/importacion/vista-previa": {
+      "post": {
+        "tags": [
+          "Importación y exportación"
+        ],
+        "summary": "Subir Excel/CSV y obtener la vista previa con errores por fila (no guarda nada)",
+        "operationId": "vista_previa_api_v1_org_importacion_vista_previa_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_vista_previa_api_v1_org_importacion_vista_previa_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Archivo ilegible, formato no soportado o sin columnas obligatorias"
+          }
+        },
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/importacion/{lote_id}": {
+      "get": {
+        "tags": [
+          "Importación y exportación"
+        ],
+        "summary": "Consultar un lote de importación",
+        "operationId": "obtener_lote_api_v1_org_importacion__lote_id__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lote Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/org/importacion/{lote_id}/confirmar": {
+      "post": {
+        "tags": [
+          "Importación y exportación"
+        ],
+        "summary": "Confirmar la carga: se aplica todo o nada",
+        "operationId": "confirmar_api_v1_org_importacion__lote_id__confirmar_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lote Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El lote ya fue confirmado"
+          },
+          "422": {
+            "description": "El lote tiene errores; no se guardó nada"
+          }
+        }
+      }
+    },
+    "/api/v1/org/exportacion": {
+      "get": {
+        "tags": [
+          "Importación y exportación"
+        ],
+        "summary": "Exportar el organigrama actual (mismas columnas que la plantilla)",
+        "operationId": "exportar_api_v1_org_exportacion_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "csv"
+              ],
+              "type": "string",
+              "default": "xlsx",
+              "title": "Formato"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo para descargar",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos": {
+      "post": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Crear solicitud en borrador (gerente)",
+        "operationId": "crear_api_v1_requerimientos_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Crear"
+              },
+              "examples": {
+                "solicitud": {
+                  "summary": "Ejemplo de solicitud",
+                  "value": {
+                    "puesto_id": 6,
+                    "motivo": "Reemplazo por incremento de carga operativa.",
+                    "cantidad": 1,
+                    "fecha_requerida": "2027-02-01",
+                    "perfil_version": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Listar solicitudes visibles y filtrar bandeja",
+        "operationId": "listar_api_v1_requerimientos_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "borrador",
+                    "enviada",
+                    "aprobada",
+                    "observada",
+                    "cancelada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "mias",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Mias"
+            }
+          },
+          {
+            "name": "puesto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Puesto Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RequerimientoOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}": {
+      "get": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Consultar solicitud y versión del perfil",
+        "operationId": "detalle_api_v1_requerimientos__req_id__get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Editar borrador o corregir solicitud observada",
+        "operationId": "editar_api_v1_requerimientos__req_id__patch",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Editar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}/enviar": {
+      "post": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Enviar o reenviar solicitud a GDH",
+        "operationId": "enviar_api_v1_requerimientos__req_id__enviar_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}/aprobar": {
+      "post": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Aprobar solicitud enviada (GDH)",
+        "operationId": "aprobar_api_v1_requerimientos__req_id__aprobar_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Aprobar"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}/observar": {
+      "post": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Observar solicitud enviada con comentario obligatorio (GDH)",
+        "operationId": "observar_api_v1_requerimientos__req_id__observar_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Observar"
+              },
+              "examples": {
+                "observacion": {
+                  "value": {
+                    "comentario_gdh": "Precisar la duración de la contratación."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}/cancelar": {
+      "post": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Cancelar borrador o solicitud enviada (gerente)",
+        "operationId": "cancelar_api_v1_requerimientos__req_id__cancelar_post",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequerimientoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/api/v1/requerimientos/{req_id}/historial": {
+      "get": {
+        "tags": [
+          "Solicitudes de personal"
+        ],
+        "summary": "Historial de cambios de la solicitud",
+        "operationId": "historial_api_v1_requerimientos__req_id__historial_get",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "req_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Req Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Elementos por página (máx. 100)",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Elementos por página (máx. 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Registro no encontrado en el ámbito autorizado"
+          },
+          "409": {
+            "description": "Estado, perfil u organigrama en conflicto"
+          },
+          "422": {
+            "description": "Datos inválidos o regla de negocio incumplida"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Activate": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 20,
+            "title": "Token"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "title": "Activate"
+      },
+      "AdminBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "email"
+        ],
+        "title": "AdminBrief"
+      },
+      "AdminCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "email"
+        ],
+        "title": "AdminCreate"
+      },
+      "Aprobar": {
+        "properties": {
+          "comentario_gdh": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comentario Gdh"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Aprobar"
+      },
+      "AreaCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "unidad_negocio",
+              "gerencia",
+              "departamento",
+              "area",
+              "equipo"
+            ],
+            "title": "Tipo",
+            "default": "area"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "area_padre_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Padre Id"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre"
+        ],
+        "title": "AreaCreate"
+      },
+      "AreaOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "unidad_negocio",
+              "gerencia",
+              "departamento",
+              "area",
+              "equipo"
+            ],
+            "title": "Tipo"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "area_padre_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Padre Id"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "codigo",
+          "tipo",
+          "descripcion",
+          "area_padre_id",
+          "activo",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AreaOut"
+      },
+      "AreaUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unidad_negocio",
+                  "gerencia",
+                  "departamento",
+                  "area",
+                  "equipo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "area_padre_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Padre Id"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          }
+        },
+        "type": "object",
+        "title": "AreaUpdate"
+      },
+      "AuditOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/AuditUser"
+          },
+          "accion": {
+            "type": "string",
+            "title": "Accion"
+          },
+          "entidad": {
+            "type": "string",
+            "title": "Entidad"
+          },
+          "entidad_id": {
+            "type": "string",
+            "title": "Entidad Id"
+          },
+          "entidad_nombre": {
+            "type": "string",
+            "title": "Entidad Nombre"
+          },
+          "campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo"
+          },
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_nuevo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Nuevo"
+          },
+          "unidad_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "fecha",
+          "usuario",
+          "accion",
+          "entidad",
+          "entidad_id",
+          "entidad_nombre",
+          "campo",
+          "valor_anterior",
+          "valor_nuevo",
+          "unidad_id"
+        ],
+        "title": "AuditOut"
+      },
+      "AuditUser": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "title": "AuditUser"
+      },
+      "Body_vista_previa_api_v1_org_importacion_vista_previa_post": {
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "format": "binary",
+            "title": "Archivo",
+            "description": ".xlsx o .csv con las columnas de la plantilla"
+          }
+        },
+        "type": "object",
+        "required": [
+          "archivo"
+        ],
+        "title": "Body_vista_previa_api_v1_org_importacion_vista_previa_post"
+      },
+      "ConfigIn": {
+        "properties": {
+          "valor": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Valor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valor"
+        ],
+        "title": "ConfigIn"
+      },
+      "ConfigOut": {
+        "properties": {
+          "clave": {
+            "type": "string",
+            "title": "Clave"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "valor": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "version",
+          "valor"
+        ],
+        "title": "ConfigOut"
+      },
+      "ConsentIn": {
+        "properties": {
+          "finalidad": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Finalidad"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "aceptado": {
+            "type": "boolean",
+            "title": "Aceptado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finalidad",
+          "version",
+          "aceptado"
+        ],
+        "title": "ConsentIn"
+      },
+      "ConsentOut": {
+        "properties": {
+          "finalidad": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Finalidad"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "aceptado": {
+            "type": "boolean",
+            "title": "Aceptado"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finalidad",
+          "version",
+          "aceptado",
+          "id",
+          "fecha"
+        ],
+        "title": "ConsentOut"
+      },
+      "Crear": {
+        "properties": {
+          "puesto_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Puesto Id"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Motivo"
+          },
+          "cantidad": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Cantidad"
+          },
+          "fecha_requerida": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Requerida"
+          },
+          "perfil_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfil Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "puesto_id",
+          "motivo",
+          "cantidad",
+          "fecha_requerida"
+        ],
+        "title": "Crear"
+      },
+      "Editar": {
+        "properties": {
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "cantidad": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 50.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad"
+          },
+          "fecha_requerida": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Requerida"
+          },
+          "perfil_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfil Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Editar"
+      },
+      "ErrorFila": {
+        "properties": {
+          "fila": {
+            "type": "integer",
+            "title": "Fila",
+            "description": "Número de fila en el archivo (la fila 1 es la cabecera)"
+          },
+          "columna": {
+            "type": "string",
+            "title": "Columna"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fila",
+          "columna",
+          "motivo"
+        ],
+        "title": "ErrorFila"
+      },
+      "FilaVistaPrevia": {
+        "properties": {
+          "fila": {
+            "type": "integer",
+            "title": "Fila"
+          },
+          "accion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "crear",
+                  "actualizar"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accion"
+          },
+          "valido": {
+            "type": "boolean",
+            "title": "Valido"
+          },
+          "datos": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Datos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fila",
+          "accion",
+          "valido",
+          "datos"
+        ],
+        "title": "FilaVistaPrevia"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LicenseIn": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "basico",
+              "profesional",
+              "empresarial"
+            ],
+            "title": "Plan"
+          },
+          "max_usuarios": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Usuarios"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "fin": {
+            "type": "string",
+            "format": "date",
+            "title": "Fin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "max_usuarios",
+          "inicio",
+          "fin"
+        ],
+        "title": "LicenseIn"
+      },
+      "Login": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Login"
+      },
+      "LoteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "archivo_nombre": {
+            "type": "string",
+            "title": "Archivo Nombre"
+          },
+          "formato": {
+            "type": "string",
+            "title": "Formato"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "vista_previa",
+              "confirmado",
+              "rechazado"
+            ],
+            "title": "Estado"
+          },
+          "resumen": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Resumen"
+          },
+          "errores": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorFila"
+            },
+            "type": "array",
+            "title": "Errores"
+          },
+          "filas": {
+            "items": {
+              "$ref": "#/components/schemas/FilaVistaPrevia"
+            },
+            "type": "array",
+            "title": "Filas"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confirmado_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmado At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "archivo_nombre",
+          "formato",
+          "estado",
+          "resumen",
+          "errores",
+          "filas",
+          "created_at",
+          "confirmado_at"
+        ],
+        "title": "LoteOut"
+      },
+      "MOFIn": {
+        "properties": {
+          "mision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mision",
+            "description": "Objetivo o misión del puesto"
+          },
+          "funciones_principales": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Funciones Principales"
+          },
+          "responsabilidades": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Responsabilidades"
+          },
+          "competencias_blandas": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Competencias Blandas"
+          },
+          "requisitos_minimos": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Requisitos Minimos"
+          },
+          "requisitos_deseables": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Requisitos Deseables"
+          }
+        },
+        "type": "object",
+        "title": "MOFIn"
+      },
+      "MOFOut": {
+        "properties": {
+          "mision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mision"
+          },
+          "funciones_principales": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Funciones Principales"
+          },
+          "responsabilidades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Responsabilidades"
+          },
+          "competencias_blandas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Competencias Blandas"
+          },
+          "requisitos_minimos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requisitos Minimos"
+          },
+          "requisitos_deseables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requisitos Deseables"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mision",
+          "funciones_principales",
+          "responsabilidades",
+          "competencias_blandas",
+          "requisitos_minimos",
+          "requisitos_deseables",
+          "version",
+          "updated_at"
+        ],
+        "title": "MOFOut"
+      },
+      "NodoArea": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "unidad_negocio",
+              "gerencia",
+              "departamento",
+              "area",
+              "equipo"
+            ],
+            "title": "Tipo"
+          },
+          "area_padre_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Padre Id"
+          },
+          "puestos": {
+            "items": {
+              "$ref": "#/components/schemas/NodoPuesto"
+            },
+            "type": "array",
+            "title": "Puestos"
+          },
+          "subareas": {
+            "items": {
+              "$ref": "#/components/schemas/NodoArea"
+            },
+            "type": "array",
+            "title": "Subareas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "tipo",
+          "area_padre_id",
+          "puestos",
+          "subareas"
+        ],
+        "title": "NodoArea"
+      },
+      "NodoPuesto": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "title": "Estado"
+          },
+          "reporta_a_puesto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Puesto Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "estado",
+          "reporta_a_puesto_id"
+        ],
+        "title": "NodoPuesto"
+      },
+      "Observar": {
+        "properties": {
+          "comentario_gdh": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Comentario Gdh"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comentario_gdh"
+        ],
+        "title": "Observar"
+      },
+      "Page_AreaOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AreaOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[AreaOut]"
+      },
+      "Page_AuditOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[AuditOut]"
+      },
+      "Page_ConsentOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[ConsentOut]"
+      },
+      "Page_ProcesoOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProcesoOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[ProcesoOut]"
+      },
+      "Page_PuestoResumen_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PuestoResumen"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[PuestoResumen]"
+      },
+      "Page_RequerimientoOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RequerimientoOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[RequerimientoOut]"
+      },
+      "Page_TenantOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TenantOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[TenantOut]"
+      },
+      "Page_UserOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "Page[UserOut]"
+      },
+      "ProcesoCreate": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre"
+        ],
+        "title": "ProcesoCreate"
+      },
+      "ProcesoOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "descripcion",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProcesoOut"
+      },
+      "ProcesoUpdate": {
+        "properties": {
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          }
+        },
+        "type": "object",
+        "title": "ProcesoUpdate"
+      },
+      "ProcesoVinculadoOut": {
+        "properties": {
+          "proceso_id": {
+            "type": "integer",
+            "title": "Proceso Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "responsable",
+              "participa"
+            ],
+            "title": "Rol"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proceso_id",
+          "codigo",
+          "nombre",
+          "rol"
+        ],
+        "title": "ProcesoVinculadoOut"
+      },
+      "ProcesoVinculo": {
+        "properties": {
+          "proceso_id": {
+            "type": "integer",
+            "title": "Proceso Id"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "responsable",
+              "participa"
+            ],
+            "title": "Rol",
+            "default": "participa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proceso_id"
+        ],
+        "title": "ProcesoVinculo"
+      },
+      "PuestoCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo",
+            "description": "Si no se envía, se genera (P0001, P0002...)"
+          },
+          "area_id": {
+            "type": "integer",
+            "title": "Area Id"
+          },
+          "reporta_a_puesto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Puesto Id"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "title": "Estado",
+            "default": "activo"
+          },
+          "mof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MOFIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "procesos": {
+            "items": {
+              "$ref": "#/components/schemas/ProcesoVinculo"
+            },
+            "type": "array",
+            "title": "Procesos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "area_id"
+        ],
+        "title": "PuestoCreate"
+      },
+      "PuestoDetalle": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "area_id": {
+            "type": "integer",
+            "title": "Area Id"
+          },
+          "area_nombre": {
+            "type": "string",
+            "title": "Area Nombre"
+          },
+          "reporta_a_puesto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Puesto Id"
+          },
+          "reporta_a_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Nombre"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "title": "Estado"
+          },
+          "tiene_mof": {
+            "type": "boolean",
+            "title": "Tiene Mof"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "mof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MOFOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "procesos": {
+            "items": {
+              "$ref": "#/components/schemas/ProcesoVinculadoOut"
+            },
+            "type": "array",
+            "title": "Procesos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "area_id",
+          "area_nombre",
+          "reporta_a_puesto_id",
+          "reporta_a_nombre",
+          "estado",
+          "tiene_mof",
+          "created_at",
+          "updated_at",
+          "mof",
+          "procesos"
+        ],
+        "title": "PuestoDetalle"
+      },
+      "PuestoResumen": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "area_id": {
+            "type": "integer",
+            "title": "Area Id"
+          },
+          "area_nombre": {
+            "type": "string",
+            "title": "Area Nombre"
+          },
+          "reporta_a_puesto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Puesto Id"
+          },
+          "reporta_a_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Nombre"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "title": "Estado"
+          },
+          "tiene_mof": {
+            "type": "boolean",
+            "title": "Tiene Mof"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "area_id",
+          "area_nombre",
+          "reporta_a_puesto_id",
+          "reporta_a_nombre",
+          "estado",
+          "tiene_mof",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PuestoResumen"
+      },
+      "PuestoUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "area_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Id"
+          },
+          "reporta_a_puesto_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporta A Puesto Id"
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "activo",
+                  "inactivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado"
+          },
+          "mof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MOFIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "procesos": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProcesoVinculo"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Procesos"
+          }
+        },
+        "type": "object",
+        "title": "PuestoUpdate",
+        "description": "Actualización parcial. Para quitar el jefe enviar `\"reporta_a_puesto_id\": null`."
+      },
+      "Refresh": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Refresh Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "Refresh"
+      },
+      "RequerimientoOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "puesto_id": {
+            "type": "integer",
+            "title": "Puesto Id"
+          },
+          "unidad_id": {
+            "type": "integer",
+            "title": "Unidad Id"
+          },
+          "solicitante_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Solicitante Id"
+          },
+          "solicitante_nombre": {
+            "type": "string",
+            "title": "Solicitante Nombre"
+          },
+          "puesto_nombre": {
+            "type": "string",
+            "title": "Puesto Nombre"
+          },
+          "area_nombre": {
+            "type": "string",
+            "title": "Area Nombre"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "cantidad": {
+            "type": "integer",
+            "title": "Cantidad"
+          },
+          "fecha_requerida": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha Requerida"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "enviada",
+              "aprobada",
+              "observada",
+              "cancelada"
+            ],
+            "title": "Estado"
+          },
+          "perfil_version": {
+            "type": "integer",
+            "title": "Perfil Version"
+          },
+          "perfil_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Perfil Snapshot"
+          },
+          "perfil_actual_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perfil Actual Version"
+          },
+          "perfil_desactualizado": {
+            "type": "boolean",
+            "title": "Perfil Desactualizado"
+          },
+          "comentario_gdh": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comentario Gdh"
+          },
+          "revisado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisado Por"
+          },
+          "revisado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisado En"
+          },
+          "enviado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviado En"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tenant_id",
+          "puesto_id",
+          "unidad_id",
+          "solicitante_id",
+          "solicitante_nombre",
+          "puesto_nombre",
+          "area_nombre",
+          "motivo",
+          "cantidad",
+          "fecha_requerida",
+          "estado",
+          "perfil_version",
+          "perfil_snapshot",
+          "perfil_actual_version",
+          "perfil_desactualizado",
+          "comentario_gdh",
+          "revisado_por",
+          "revisado_en",
+          "enviado_en",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RequerimientoOut"
+      },
+      "TenantBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "title": "TenantBrief"
+      },
+      "TenantCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "ruc": {
+            "type": "string",
+            "pattern": "^(10|15|17|20)[0-9]{9}$",
+            "title": "Ruc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "ruc"
+        ],
+        "title": "TenantCreate"
+      },
+      "TenantOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "ruc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ruc"
+          },
+          "activa": {
+            "type": "boolean",
+            "title": "Activa"
+          },
+          "administrador": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LicenseIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usuarios_activos": {
+            "type": "integer",
+            "title": "Usuarios Activos"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "ruc",
+          "activa",
+          "administrador",
+          "licencia",
+          "usuarios_activos",
+          "created_at"
+        ],
+        "title": "TenantOut"
+      },
+      "TokenOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantBrief"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in",
+          "usuario",
+          "tenant"
+        ],
+        "title": "TokenOut"
+      },
+      "UserCreate": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "superadmin",
+              "admin_empresa",
+              "gerente_unidad",
+              "analista_gdh",
+              "postulante"
+            ],
+            "title": "Rol"
+          },
+          "unidad_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "email",
+          "rol"
+        ],
+        "title": "UserCreate"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "superadmin",
+              "admin_empresa",
+              "gerente_unidad",
+              "analista_gdh",
+              "postulante"
+            ],
+            "title": "Rol"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "unidad_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Id"
+          },
+          "ultimo_acceso": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Acceso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tenant_id",
+          "nombre",
+          "email",
+          "rol",
+          "activo",
+          "ultimo_acceso"
+        ],
+        "title": "UserOut"
+      },
+      "UserUpdate": {
+        "properties": {
+          "rol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "superadmin",
+                  "admin_empresa",
+                  "gerente_unidad",
+                  "analista_gdh",
+                  "postulante"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rol"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          },
+          "unidad_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UserUpdate"
+      },
+      "ValidateIn": {
+        "properties": {
+          "unidad_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Unidad Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unidad_id",
+          "revision"
+        ],
+        "title": "ValidateIn"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationOut": {
+        "properties": {
+          "unidad_id": {
+            "type": "integer",
+            "title": "Unidad Id"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "validado"
+            ],
+            "title": "Estado"
+          },
+          "validado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validado Por"
+          },
+          "validado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validado En"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unidad_id",
+          "estado",
+          "validado_por",
+          "validado_en",
+          "revision"
+        ],
+        "title": "ValidationOut"
+      }
+    },
+    "securitySchemes": {
+      "BearerJWT": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

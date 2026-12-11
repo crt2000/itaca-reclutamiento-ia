@@ -127,7 +127,7 @@ def consents(page:PageParams=Depends(),db:Session=Db,actor:User=CONSENT):
 def history(usuario:str|None=None,entidad:Literal['area','puesto','organigrama']|None=None,
             accion:Literal['crear','editar','eliminar','validar','importar']|None=None,desde:date|None=None,hasta:date|None=None,
             page:PageParams=Depends(),db:Session=Db,actor:User=AUDIT):
-    stmt=select(Audit).where(Audit.tenant_id==actor.tenant_id)
+    stmt=select(Audit).where(Audit.tenant_id==actor.tenant_id, Audit.entidad.in_(('area','puesto','organigrama')))
     if actor.rol=='gerente_unidad':
         if actor.unidad_id is None:raise HTTPException(403,'No tienes una unidad asignada.')
         stmt=stmt.where(Audit.unidad_id==actor.unidad_id)

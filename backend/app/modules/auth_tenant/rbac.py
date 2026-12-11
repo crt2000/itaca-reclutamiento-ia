@@ -5,8 +5,8 @@ from app.modules.auth_tenant.models import Permission, Role, RolePermission
 MATRIX = {
     'superadmin': {'tenants.manage','config.global'},
     'admin_empresa': {'users.manage','org.read','org.write','org.import','audit.read','config.read','config.write'},
-    'gerente_unidad': {'org.read','org.validate','audit.read','config.read'},
-    'analista_gdh': {'org.read','org.write','org.import','config.read'},
+    'gerente_unidad': {'org.read','org.validate','audit.read','config.read','recruitment.read','recruitment.request'},
+    'analista_gdh': {'org.read','org.write','org.import','config.read','recruitment.read','recruitment.review'},
     'postulante': {'consent.own'},
 }
 
