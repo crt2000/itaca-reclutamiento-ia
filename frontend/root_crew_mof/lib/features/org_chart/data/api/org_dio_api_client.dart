@@ -85,9 +85,15 @@ class OrgDioApiClient implements OrgApiClient {
     return OrgException(detalle ?? porDefecto, codigo: codigo);
   }
 
-  /// FastAPI responde {"detail": "texto"} o {"detail": [{"msg": ...}, ...]}.
+  /// Formato actual del backend: {"error": {"mensaje": "texto", ...}}.
+  /// Formato FastAPI: {"detail": "texto"} o {"detail": [{"msg": ...}, ...]}.
   static String? _detalle(Object? data) {
     if (data is! Map) return null;
+    final error = data['error'];
+    if (error is Map) {
+      final mensaje = error['mensaje'];
+      if (mensaje is String && mensaje.isNotEmpty) return mensaje;
+    }
     final detail = data['detail'];
     if (detail is String && detail.isNotEmpty) return detail;
     if (detail is List && detail.isNotEmpty) {
