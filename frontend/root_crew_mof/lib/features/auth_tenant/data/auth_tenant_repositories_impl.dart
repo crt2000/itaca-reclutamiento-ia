@@ -30,6 +30,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> cerrarSesion(Sesion sesion) =>
       _api.post(Rutas.logout, body: {'refresh_token': sesion.refreshToken});
+
+  @override
+  Future<void> activarCuenta({required String codigo, required String password}) =>
+      _api.post(Rutas.activar, body: {'token': codigo.trim(), 'password': password});
 }
 
 class EmpresasRepositoryImpl implements EmpresasRepository {
@@ -98,6 +102,8 @@ class UsuariosRepositoryImpl implements UsuariosRepository {
         'nombre': datos.nombre.trim(),
         'email': datos.email.trim().toLowerCase(),
         'rol': datos.rol.valorApi,
+        // El backend solo acepta unidad para el Gerente de Unidad.
+        if (datos.rol == Rol.gerenteUnidad && datos.unidadId != null) 'unidad_id': datos.unidadId,
       },
     );
     return AuthJson.usuario(JsonLectura.mapa(r));
@@ -112,6 +118,12 @@ class UsuariosRepositoryImpl implements UsuariosRepository {
   @override
   Future<Usuario> cambiarEstado(String usuarioId, {required bool activo}) async {
     final r = await _api.patch(Rutas.usuario(usuarioId), body: {'activo': activo});
+    return AuthJson.usuario(JsonLectura.mapa(r));
+  }
+
+  @override
+  Future<Usuario> asignarUnidad(String usuarioId, int? unidadId) async {
+    final r = await _api.patch(Rutas.usuario(usuarioId), body: {'unidad_id': unidadId});
     return AuthJson.usuario(JsonLectura.mapa(r));
   }
 }

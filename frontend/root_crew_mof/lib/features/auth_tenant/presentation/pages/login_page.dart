@@ -6,6 +6,7 @@ import '../../../../core/widgets/aviso.dart';
 import '../../domain/entities/rol.dart';
 import '../../domain/validators/validadores.dart';
 import '../sesion_controller.dart';
+import 'activar_cuenta_page.dart';
 
 /// Usuario de prueba que se muestra solo en modo de ejemplo.
 class UsuarioDemo {
@@ -71,6 +72,17 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  Future<void> _abrirActivacion() async {
+    setState(() => _error = null);
+    final activada = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ActivarCuentaPage(activar: widget.sesion.activarCuenta)),
+    );
+    if (activada == true && mounted) {
+      // Muestra el aviso de cuenta activada y deja listo el campo de correo.
+      setState(() => _password.clear());
+    }
+  }
+
   void _usarDemo(UsuarioDemo u) {
     setState(() {
       _email.text = u.email;
@@ -121,7 +133,9 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               const SizedBox(height: 20),
                               if (aviso != null && _error == null) ...[
-                                Aviso(mensaje: aviso, icono: Icons.schedule, tono: TonoAviso.info),
+                                widget.sesion.avisoEsExito
+                                    ? Aviso(mensaje: aviso, icono: Icons.check_circle_outline, tono: TonoAviso.exito)
+                                    : Aviso(mensaje: aviso, icono: Icons.schedule, tono: TonoAviso.info),
                                 const SizedBox(height: 16),
                               ],
                               if (_error != null) ...[
@@ -180,6 +194,11 @@ class _LoginPageState extends State<LoginPage> {
                                         child: CircularProgressIndicator(strokeWidth: 2.5),
                                       )
                                     : const Text('Ingresar'),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: _enviando ? null : _abrirActivacion,
+                                child: const Text('¿Te invitaron? Activa tu cuenta'),
                               ),
                             ],
                           ),

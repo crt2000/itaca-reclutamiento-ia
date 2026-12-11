@@ -16,6 +16,7 @@ import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
+import '../features/solicitudes/data/solicitudes_repository.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -33,25 +34,21 @@ class Entorno {
 
   /// Lee la configuración de `--dart-define`.
   ///
+  /// USE_MOCK=true (por defecto) usa el backend simulado para todo;
+  /// USE_MOCK=false usa la API real para todo (login, empresas, usuarios,
+  /// auditoría, puestos e importación). No hay modo mixto: el backend exige un
+  /// token real en todas sus rutas.
+  ///
   /// Además de las de [AppConfig]:
-  ///   USE_MOCK_AUTH        login, empresas, usuarios y auditoría de ejemplo
-  ///                        (módulos de Diego). Por defecto, igual que USE_MOCK.
-  ///                        Con USE_MOCK=false y USE_MOCK_AUTH=true se entra con
-  ///                        los usuarios de ejemplo y se usan los datos reales
-  ///                        del backend de Dandy (cada empresa con su tenant_id).
   ///   MOCK_TOKEN_SEGUNDOS  vida del access token de ejemplo (por defecto 900)
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
-    const definido = bool.hasEnvironment('USE_MOCK_AUTH');
-    const valor = bool.fromEnvironment('USE_MOCK_AUTH');
-    final accesoDeEjemplo = definido ? valor : config.usarMock;
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
     const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
     return Entorno(
       config: config,
-      accesoDeEjemplo: accesoDeEjemplo,
-      servidor: config.usarMock || accesoDeEjemplo
+      servidor: config.usarMock
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
               duracionSesion: const Duration(seconds: sesion),
@@ -62,7 +59,7 @@ class Entorno {
 
   final AppConfig config;
 
-  /// Backend simulado (cuando USE_MOCK o USE_MOCK_AUTH están activos).
+  /// Backend simulado (cuando USE_MOCK está activo).
   final MockServidor? servidor;
 
   /// Login, empresas, usuarios y auditoría usan el backend simulado.
@@ -100,9 +97,7 @@ class Entorno {
     ApiCliente api({required bool ejemplo}) => _cliente(
           ejemplo: ejemplo,
           token: token,
-          tenantId: sesion.tenantId,
-          // Con login de ejemplo, un 401 del backend real no es una sesión vencida.
-          alNoAutorizado: ejemplo || !accesoDeEjemplo ? alNoAutorizado : null,
+          alNoAutorizado: alNoAutorizado,
         );
     final acceso = api(ejemplo: accesoDeEjemplo);
     final orgChart = _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
@@ -111,6 +106,7 @@ class Entorno {
       usuarios: UsuariosRepositoryImpl(acceso),
       auditoria: AuditoriaRepository(acceso),
       importExport: ImportExportRepository(api(ejemplo: datosDeEjemplo)),
+      solicitudes: SolicitudesRepository(acceso),
       orgChart: orgChart,
       organigrama: OrganigramaDesdePuestos(
         orgChart,
@@ -126,7 +122,6 @@ class Entorno {
   ApiCliente _cliente({
     required bool ejemplo,
     String? Function()? token,
-    String? tenantId,
     void Function()? alNoAutorizado,
   }) {
     final s = servidor;
@@ -134,7 +129,6 @@ class Entorno {
     return HttpCliente(
       baseUrl: config.apiBaseUrl,
       token: token,
-      tenantId: tenantId,
       alNoAutorizado: alNoAutorizado,
     );
   }
@@ -169,7 +163,7 @@ class Entorno {
     final s = servidor;
     if (!datosDeEjemplo || s == null) {
       // API real: se reutiliza el cliente de Dayana, con un Dio que envía
-      // el token vigente y la empresa de la sesión.
+      // el token vigente (el backend toma la empresa del token).
       final dio = Dio(
         BaseOptions(
           baseUrl: config.apiBaseUrl,
@@ -181,13 +175,10 @@ class Entorno {
             onRequest: (o, h) {
               final t = token();
               if (t != null) o.headers['Authorization'] = 'Bearer $t';
-              o.headers['X-Tenant-ID'] = sesion.tenantId;
               h.next(o);
             },
             onError: (e, h) {
-              // Con login de ejemplo, el backend real no conoce el token:
-              // un 401 suyo no significa que la sesión venció.
-              if (e.response?.statusCode == 401 && !accesoDeEjemplo) alNoAutorizado();
+              if (e.response?.statusCode == 401) alNoAutorizado();
               h.next(e);
             },
           ),
@@ -221,6 +212,7 @@ class ServiciosSesion {
     required this.usuarios,
     required this.importExport,
     required this.auditoria,
+    required this.solicitudes,
     required this.orgChart,
     required this.organigrama,
     required this.archivos,
@@ -231,6 +223,7 @@ class ServiciosSesion {
   final UsuariosRepository usuarios;
   final ImportExportRepository importExport;
   final AuditoriaRepository auditoria;
+  final SolicitudesRepository solicitudes;
   final OrgChartRepository orgChart;
 
   /// Organigrama interactivo (Edu), armado con las áreas y puestos de [orgChart].

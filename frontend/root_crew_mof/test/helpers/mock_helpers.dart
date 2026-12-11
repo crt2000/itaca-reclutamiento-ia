@@ -31,7 +31,7 @@ MockServidor servidorDePrueba({
 final fechaDePrueba = DateTime(2026, 12, 4, 10);
 
 Entorno entornoDePrueba({MockServidor? servidor, ServicioArchivos? archivos}) => Entorno(
-      config: const AppConfig(usarMock: true, apiBaseUrl: 'http://localhost:8000', tenantId: ''),
+      config: const AppConfig(usarMock: true, apiBaseUrl: 'http://localhost:8000'),
       servidor: servidor ?? servidorDePrueba(),
       archivos: archivos ?? ArchivosFalsos(),
       cargarTexto: leerTexto,

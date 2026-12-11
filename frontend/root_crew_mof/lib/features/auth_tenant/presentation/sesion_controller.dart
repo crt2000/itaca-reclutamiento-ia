@@ -20,8 +20,12 @@ class SesionController extends ChangeNotifier {
   Sesion? _sesion;
   Timer? _renovacion;
 
-  /// Mensaje para la pantalla de login tras un cierre no pedido (sesión vencida).
+  /// Mensaje para la pantalla de login tras un cierre no pedido (sesión vencida)
+  /// o tras activar una cuenta.
   String? aviso;
+
+  /// El [aviso] es una buena noticia (cuenta activada), no una advertencia.
+  bool avisoEsExito = false;
 
   Sesion? get sesion => _sesion;
   bool get iniciada => _sesion != null;
@@ -34,6 +38,15 @@ class SesionController extends ChangeNotifier {
     final s = await _auth.iniciarSesion(email: email, password: password);
     aviso = null;
     _establecer(s);
+  }
+
+  /// Activa una cuenta invitada (no inicia sesión: luego se ingresa con la
+  /// contraseña nueva). Lanza [ApiException] si el código no sirve.
+  Future<void> activarCuenta({required String codigo, required String password}) async {
+    await _auth.activarCuenta(codigo: codigo, password: password);
+    aviso = 'Tu cuenta quedó activada. Ingresa con tu correo y tu nueva contraseña.';
+    avisoEsExito = true;
+    notifyListeners();
   }
 
   /// Cierre pedido por el usuario.
@@ -56,6 +69,7 @@ class SesionController extends ChangeNotifier {
     if (_sesion == null) return;
     _limpiar();
     aviso = 'Tu sesión venció. Vuelve a iniciar sesión.';
+    avisoEsExito = false;
     notifyListeners();
   }
 

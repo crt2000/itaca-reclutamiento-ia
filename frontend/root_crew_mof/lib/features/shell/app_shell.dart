@@ -5,11 +5,14 @@ import '../../core/layout/breakpoints.dart';
 import '../audit/presentation/auditoria_page.dart';
 import '../auth_tenant/domain/entities/rol.dart';
 import '../auth_tenant/domain/entities/sesion.dart';
+import '../auth_tenant/domain/repositories/auth_tenant_repositories.dart';
 import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
+import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
 import '../org_import_export/presentation/importacion_page.dart';
 import '../organigrama/presentation/organigrama_seccion.dart';
+import '../solicitudes/presentation/solicitudes_page.dart';
 import 'pagina_pendiente.dart';
 
 /// Una opción del menú.
@@ -79,6 +82,35 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       construir: (_) => UsuariosPage(
         repositorio: s.usuarios,
         usuarioActual: sesion.usuario,
+        cargarUnidades: () async => [
+          for (final a in await s.orgChart.listarAreas())
+            if (a.esRaiz && a.activo && a.tipo == TipoArea.unidadNegocio)
+              UnidadNegocio(id: a.id, nombre: a.nombre),
+        ]..sort((x, y) => x.nombre.compareTo(y.nombre)),
+        modoEjemplo: modoEjemplo,
+      ),
+    ),
+    Destino(
+      modulo: Modulo.solicitudes,
+      etiqueta: 'Solicitudes',
+      icono: Icons.assignment_outlined,
+      iconoActivo: Icons.assignment,
+      construir: (_) => SolicitudesPage(
+        repositorio: s.solicitudes,
+        puedeRevisar: rol == Rol.analistaGdh,
+        modoEjemplo: modoEjemplo,
+      ),
+    ),
+    Destino(
+      modulo: Modulo.convocatorias,
+      etiqueta: 'Convocatorias',
+      icono: Icons.campaign_outlined,
+      iconoActivo: Icons.campaign,
+      construir: (_) => PaginaPendiente(
+        titulo: 'Convocatorias',
+        icono: Icons.campaign_outlined,
+        mensaje: 'Aquí GDH revisará, editará y publicará las convocatorias que se generan '
+            'al aprobar una solicitud (siguiente semana).',
         modoEjemplo: modoEjemplo,
       ),
     ),

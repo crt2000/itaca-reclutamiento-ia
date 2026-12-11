@@ -13,17 +13,22 @@ import '../../domain/entities/usuario.dart';
 import '../../domain/repositories/auth_tenant_repositories.dart';
 import '../../domain/validators/validadores.dart';
 
-/// Usuarios de la empresa: crear, asignar rol y activar/desactivar.
+/// Usuarios de la empresa: crear, asignar rol, unidad del gerente y
+/// activar/desactivar.
 class UsuariosPage extends StatefulWidget {
   const UsuariosPage({
     super.key,
     required this.repositorio,
     required this.usuarioActual,
+    this.cargarUnidades,
     this.modoEjemplo = false,
   });
 
   final UsuariosRepository repositorio;
   final Usuario usuarioActual;
+
+  /// Unidades de negocio que se pueden asignar a un Gerente de Unidad.
+  final Future<List<UnidadNegocio>> Function()? cargarUnidades;
   final bool modoEjemplo;
 
   @override
@@ -42,13 +47,46 @@ class _UsuariosPageState extends State<UsuariosPage> {
   /// Usuarios con un cambio en curso (se bloquea su fila).
   final Set<String> _guardando = {};
 
+  /// Unidades de negocio (vacío si aún no hay organigrama o no cargaron).
+  List<UnidadNegocio> _unidades = const [];
+
   List<Rol> get _asignables => Permisos.rolesAsignables(widget.usuarioActual.rol);
 
   @override
   void initState() {
     super.initState();
     _cargar();
+    _cargarUnidades();
   }
+
+  Future<void> _cargarUnidades() async {
+    final cargar = widget.cargarUnidades;
+    if (cargar == null) return;
+    try {
+      final unidades = await cargar();
+      if (mounted) setState(() => _unidades = unidades);
+    } on Object {
+      // Sin unidades se puede seguir: el gerente se crea y la unidad se asigna luego.
+    }
+  }
+
+  String? _nombreUnidad(int? id) =>
+      id == null ? null : _unidades.where((x) => x.id == id).firstOrNull?.nombre;
+
+  Widget _campoUnidad({
+    required int? valor,
+    required ValueChanged<int?>? onChanged,
+  }) =>
+      CampoDesplegable<int?>(
+        etiqueta: 'Unidad que valida',
+        valor: valor,
+        textoVacio: 'Sin asignar',
+        opciones: [
+          const DropdownMenuItem<int?>(value: null, child: Text('Sin asignar')),
+          for (final x in _unidades) DropdownMenuItem<int?>(value: x.id, child: Text(x.nombre)),
+        ],
+        onChanged: onChanged,
+      );
 
   @override
   void dispose() {
@@ -144,6 +182,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
     final nombre = TextEditingController();
     final email = TextEditingController();
     var rol = _asignables.contains(Rol.analistaGdh) ? Rol.analistaGdh : _asignables.first;
+    int? unidad;
     final creado = await mostrarDialogoFormulario<Usuario>(
       context,
       titulo: 'Nuevo usuario',
@@ -186,18 +225,66 @@ class _UsuariosPageState extends State<UsuariosPage> {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
               ),
+              if (rol == Rol.gerenteUnidad) ...[
+                const SizedBox(height: 16),
+                _campoUnidad(
+                  valor: unidad,
+                  onChanged: guardando ? null : (v) => refrescar(() => unidad = v),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _unidades.isEmpty
+                      ? 'Aún no hay unidades de negocio en el organigrama. Puedes asignarla después.'
+                      : 'Ve los puestos de toda la empresa, pero solo valida el organigrama de esta unidad.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
             ],
           ),
         ),
       ],
       controladores: [nombre, email],
       guardar: () => widget.repositorio.crear(
-        NuevoUsuario(nombre: nombre.text, email: email.text, rol: rol),
+        NuevoUsuario(
+          nombre: nombre.text,
+          email: email.text,
+          rol: rol,
+          unidadId: rol == Rol.gerenteUnidad ? unidad : null,
+        ),
       ),
     );
     if (creado == null || !mounted) return;
     _reemplazar(creado);
-    _avisar('Usuario "${creado.nombre}" creado como ${creado.rol.etiqueta}.');
+    _avisar('Invitación enviada a ${creado.email}. Debe activar su cuenta con el código del correo.');
+  }
+
+  Future<void> _asignarUnidad(Usuario u) async {
+    var unidad = u.unidadId;
+    final actualizado = await mostrarDialogoFormulario<Usuario>(
+      context,
+      titulo: 'Unidad de ${u.nombre}',
+      icono: Icons.account_tree_outlined,
+      textoGuardar: 'Guardar',
+      descripcion: 'El gerente ve los puestos de toda la empresa, '
+          'pero solo valida el organigrama de su unidad.',
+      campos: (_, guardando) => [
+        StatefulBuilder(
+          builder: (_, refrescar) => _campoUnidad(
+            valor: unidad,
+            onChanged: guardando ? null : (v) => refrescar(() => unidad = v),
+          ),
+        ),
+      ],
+      guardar: () => widget.repositorio.asignarUnidad(u.id, unidad),
+    );
+    if (actualizado == null || !mounted) return;
+    _reemplazar(actualizado);
+    final nombre = _nombreUnidad(actualizado.unidadId);
+    _avisar(nombre == null
+        ? '${u.nombre} quedó sin unidad: no podrá validar el organigrama.'
+        : '${u.nombre} ahora valida $nombre.');
   }
 
   Future<void> _cambiarRol(Usuario u, Rol rol) async {
@@ -349,8 +436,10 @@ class _UsuariosPageState extends State<UsuariosPage> {
             esUnoMismo: u.id == widget.usuarioActual.id,
             guardando: _guardando.contains(u.id),
             rolesAsignables: _asignables,
+            nombreUnidad: _nombreUnidad(u.unidadId),
             onRol: (r) => _cambiarRol(u, r),
             onActivo: (a) => _cambiarEstado(u, a),
+            onUnidad: () => _asignarUnidad(u),
           ),
         );
       },
@@ -377,6 +466,8 @@ class _FilaUsuario extends StatelessWidget {
     required this.rolesAsignables,
     required this.onRol,
     required this.onActivo,
+    required this.onUnidad,
+    this.nombreUnidad,
   });
 
   final Usuario usuario;
@@ -385,6 +476,45 @@ class _FilaUsuario extends StatelessWidget {
   final List<Rol> rolesAsignables;
   final ValueChanged<Rol> onRol;
   final ValueChanged<bool> onActivo;
+  final VoidCallback onUnidad;
+
+  /// Nombre de la unidad del gerente (null si no tiene o no se conoce).
+  final String? nombreUnidad;
+
+  Widget _unidad(ThemeData tema, ColorScheme cs) {
+    final sinUnidad = usuario.unidadId == null;
+    final texto = sinUnidad
+        ? 'Sin unidad: no podrá validar'
+        : (nombreUnidad ?? 'Unidad asignada');
+    final color = sinUnidad ? cs.error : cs.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Tooltip(
+        message: 'Asignar la unidad que valida',
+        child: InkWell(
+          onTap: guardando ? null : onUnidad,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(sinUnidad ? Icons.warning_amber_rounded : Icons.account_tree_outlined,
+                    size: 14, color: color),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(texto,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.labelSmall?.copyWith(color: color)),
+                ),
+                Icon(Icons.edit_outlined, size: 14, color: cs.outline),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -484,6 +614,7 @@ class _FilaUsuario extends StatelessWidget {
         Text(u.email,
             overflow: TextOverflow.ellipsis,
             style: tema.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        if (u.rol == Rol.gerenteUnidad) _unidad(tema, cs),
       ],
     );
 
