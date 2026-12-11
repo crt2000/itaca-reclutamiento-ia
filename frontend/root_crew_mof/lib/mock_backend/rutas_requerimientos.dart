@@ -2,10 +2,10 @@ import '../core/network/api_exception.dart';
 import '../features/auth_tenant/domain/entities/rol.dart';
 import 'mock_servidor.dart';
 
-/// Solicitudes de personal (contrato propuesto: ver SolicitudesRepository).
+/// Solicitudes de personal con el contrato del backend (S6-N1):
 ///   GET  requerimientos?estado=
-///   POST requerimientos/{id}/aprobar  {comentario?}
-///   POST requerimientos/{id}/observar {comentario}
+///   POST requerimientos/{id}/aprobar  {comentario_gdh?}
+///   POST requerimientos/{id}/observar {comentario_gdh}
 class RutasRequerimientos {
   RutasRequerimientos._();
 
@@ -37,10 +37,18 @@ class RutasRequerimientos {
     return (r['solicitante'] as Map)['id'] == ctx.usuario['id'];
   }
 
-  static Map<String, dynamic> _salida(Map<String, dynamic> r) => {
-        for (final e in r.entries)
-          if (e.key != 'tenant_id') e.key: e.value,
-      };
+  static Map<String, dynamic> _salida(Map<String, dynamic> r) {
+    final sol = (r['solicitante'] as Map?) ?? const {};
+    return {
+      for (final e in r.entries)
+        if (!const {'tenant_id', 'solicitante', 'unidad_nombre'}
+            .contains(e.key))
+          e.key: e.value,
+      'solicitante_id': sol['id'],
+      'solicitante_nombre': sol['nombre'],
+      'area_nombre': r['unidad_nombre'],
+    };
+  }
 
   static Map<String, dynamic> _listar(
       MockServidor s, MockPeticion p, MockContexto ctx) {
@@ -74,14 +82,15 @@ class RutasRequerimientos {
     if (r['estado'] != 'enviada') {
       throw const ApiException('Esta solicitud ya fue revisada.', codigo: 409);
     }
-    final comentario = '${b['comentario'] ?? ''}'.trim();
+
+    final comentario = '${b['comentario_gdh'] ?? ''}'.trim();
     if (!aprobar && comentario.length < 5) {
       throw invalido(
           'Explica qué debe corregir el gerente (mínimo 5 caracteres).',
-          campo: 'comentario');
+          campo: 'comentario_gdh');
     }
     if (comentario.length > 1000)
-      throw invalido('Máximo 1000 caracteres.', campo: 'comentario');
+      throw invalido('Máximo 1000 caracteres.', campo: 'comentario_gdh');
 
     final anterior = r['estado'] as String;
     r['estado'] = aprobar ? 'aprobada' : 'observada';
