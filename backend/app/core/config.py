@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     jwt_issuer: str = "hub-itaca"
     jwt_audience: str = "hub-itaca-api"
     demo_mode: bool = False
+    # Orígenes exactos adicionales (JSON en .env). Loopback dinámico solo en demo.
+    cors_origins: list[str] = []
     redis_url: str = "redis://127.0.0.1:6380/0"
     smtp_host: str = ""
     smtp_port: int = 587
