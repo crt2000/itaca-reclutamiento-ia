@@ -9,6 +9,7 @@ class Usuario {
     required this.tenantId,
     this.activo = true,
     this.ultimoAcceso,
+    this.unidadId,
   });
 
   final String id;
@@ -18,6 +19,10 @@ class Usuario {
   final String tenantId;
   final bool activo;
   final DateTime? ultimoAcceso;
+
+  /// Unidad de negocio que valida (solo el Gerente de Unidad). Sin unidad,
+  /// el gerente puede entrar pero no puede validar el organigrama.
+  final int? unidadId;
 
   /// "Ana Torres" -> "AT".
   String get iniciales {
@@ -33,5 +38,6 @@ class Usuario {
         tenantId: tenantId,
         activo: activo ?? this.activo,
         ultimoAcceso: ultimoAcceso ?? this.ultimoAcceso,
+        unidadId: unidadId,
       );
 }

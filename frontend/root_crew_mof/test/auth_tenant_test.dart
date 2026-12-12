@@ -155,6 +155,50 @@ void main() {
       final u = await repo.cambiarRol('u-a-04', Rol.analistaGdh);
       expect(u.rol, Rol.analistaGdh);
     });
+ 
+    test('gerente: unidad opcional al invitar, se asigna después y se pierde al cambiar de rol', () async {
+      final repo = usuariosDe(await entrar('admin@grupoitaca.test'));
+      final g = await repo.crear(
+        const NuevoUsuario(nombre: 'Gina Paz', email: 'gina@grupoitaca.test', rol: Rol.gerenteUnidad),
+      );
+      expect(g.unidadId, isNull);
+      expect((await repo.asignarUnidad(g.id, 7)).unidadId, 7);
+      expect((await repo.cambiarRol(g.id, Rol.analistaGdh)).unidadId, isNull);
+    });
+
+    test('solo el gerente puede tener unidad (422)', () async {
+      final repo = usuariosDe(await entrar('admin@grupoitaca.test'));
+      final a = await repo.crear(
+        const NuevoUsuario(nombre: 'Ana Ríos', email: 'ana@grupoitaca.test', rol: Rol.analistaGdh),
+      );
+      expect(repo.asignarUnidad(a.id, 7), apiError(422));
+    });
+  });
+
+  group('activar cuenta', () {
+    test('el invitado no entra hasta activar; el código es de un solo uso', () async {
+      final repo = usuariosDe(await entrar('admin@grupoitaca.test'));
+      final nuevo = await repo.crear(
+        const NuevoUsuario(nombre: 'Rita Vega', email: 'rita@grupoitaca.test', rol: Rol.analistaGdh),
+      );
+      expect(entrar('rita@grupoitaca.test'), apiError(403));
+
+      final codigo = servidor.codigoDe(nuevo.id)!;
+      await auth.activarCuenta(codigo: codigo, password: 'mi frase muy segura');
+      final s = await auth.iniciarSesion(email: 'rita@grupoitaca.test', password: 'mi frase muy segura');
+      expect(s.usuario.nombre, 'Rita Vega');
+
+      expect(auth.activarCuenta(codigo: codigo, password: 'otra frase segura'), apiError(401));
+    });
+
+    test('contraseña corta 422 y código inventado 401', () async {
+      final repo = usuariosDe(await entrar('admin@grupoitaca.test'));
+      final nuevo = await repo.crear(
+        const NuevoUsuario(nombre: 'Rita Vega', email: 'rita@grupoitaca.test', rol: Rol.analistaGdh),
+      );
+      expect(auth.activarCuenta(codigo: servidor.codigoDe(nuevo.id)!, password: 'corta'), apiError(422));
+      expect(auth.activarCuenta(codigo: 'x' * 30, password: 'mi frase muy segura'), apiError(401));
+    });
   });
 
   group('panel Superadmin', () {

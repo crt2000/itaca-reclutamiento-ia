@@ -13,6 +13,11 @@ abstract interface class AuthRepository {
 
   /// Invalida el refresh token en el servidor.
   Future<void> cerrarSesion(Sesion sesion);
+
+  /// Define la contraseña de una cuenta invitada con el código de un solo uso
+  /// que llega por correo (vence en 24 h). 401 si el código es inválido,
+  /// ya se usó o venció; 422 si la contraseña no cumple el mínimo.
+  Future<void> activarCuenta({required String codigo, required String password});
 }
 
 class NuevaEmpresa {
@@ -56,11 +61,27 @@ abstract interface class EmpresasRepository {
 }
 
 class NuevoUsuario {
-  const NuevoUsuario({required this.nombre, required this.email, required this.rol});
+  const NuevoUsuario({
+    required this.nombre,
+    required this.email,
+    required this.rol,
+    this.unidadId,
+  });
 
   final String nombre;
   final String email;
   final Rol rol;
+
+  /// Solo para el Gerente de Unidad (se puede asignar después).
+  final int? unidadId;
+}
+
+/// Unidad de negocio que se puede asignar a un gerente (área raíz activa).
+class UnidadNegocio {
+  const UnidadNegocio({required this.id, required this.nombre});
+
+  final int id;
+  final String nombre;
 }
 
 /// Usuarios de la empresa de la sesión (el backend toma la empresa del token).
@@ -73,4 +94,8 @@ abstract interface class UsuariosRepository {
   Future<Usuario> cambiarRol(String usuarioId, Rol rol);
 
   Future<Usuario> cambiarEstado(String usuarioId, {required bool activo});
+
+  /// Asigna (o quita, con null) la unidad de un Gerente de Unidad.
+  /// 422 si el usuario no es gerente o la unidad no es de la empresa.
+  Future<Usuario> asignarUnidad(String usuarioId, int? unidadId);
 }

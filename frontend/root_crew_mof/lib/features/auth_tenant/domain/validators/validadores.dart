@@ -18,6 +18,23 @@ class Validadores {
     return null;
   }
 
+  /// Contraseña nueva: mismo mínimo y máximo que el backend (12 a 128).
+  static String? passwordNueva(String? valor) {
+    final v = valor ?? '';
+    if (v.isEmpty) return 'Crea una contraseña.';
+    if (v.length < 12) return 'Debe tener al menos 12 caracteres.';
+    if (v.length > 128) return 'Máximo 128 caracteres.';
+    return null;
+  }
+
+  /// Código de activación que llega por correo.
+  static String? codigoActivacion(String? valor) {
+    final v = valor?.trim() ?? '';
+    if (v.isEmpty) return 'Pega el código que te llegó por correo.';
+    if (v.length < 20 || v.length > 256) return 'El código no es válido. Cópialo completo del correo.';
+    return null;
+  }
+
   static String? nombre(String? valor, {String que = 'el nombre'}) {
     final v = valor?.trim() ?? '';
     if (v.isEmpty) return 'Ingresa $que.';

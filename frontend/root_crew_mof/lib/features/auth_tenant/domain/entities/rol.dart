@@ -26,6 +26,8 @@ enum Modulo {
   organigrama,
   importacion,
   auditoria,
+  solicitudes,
+  convocatorias,
   postulacion,
 }
 
@@ -46,8 +48,20 @@ class Permisos {
       Modulo.importacion,
       Modulo.auditoria,
     },
-    Rol.gerenteUnidad: {Modulo.puestos, Modulo.organigrama, Modulo.auditoria},
-    Rol.analistaGdh: {Modulo.puestos, Modulo.organigrama, Modulo.importacion},
+    Rol.gerenteUnidad: {
+      Modulo.puestos,
+      Modulo.organigrama,
+      Modulo.auditoria,
+      Modulo.solicitudes,
+      Modulo.convocatorias,
+    },
+    Rol.analistaGdh: {
+      Modulo.puestos,
+      Modulo.organigrama,
+      Modulo.importacion,
+      Modulo.solicitudes,
+      Modulo.convocatorias,
+    },
     Rol.postulante: {Modulo.postulacion},
   };
 

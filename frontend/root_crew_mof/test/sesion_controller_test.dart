@@ -44,6 +44,11 @@ class _AuthFalso implements AuthRepository {
 
   @override
   Future<void> cerrarSesion(Sesion sesion) async => cierres++;
+
+  @override
+  Future<void> activarCuenta({required String codigo, required String password}) async {
+    if (codigo != 'codigo-valido') throw const ApiException('Invitación inválida o vencida.', codigo: 401);
+  }
 }
 
 void main() {
@@ -107,5 +112,17 @@ void main() {
     );
     expect(c.iniciada, isFalse);
     c.dispose();
+  });
+
+  test('activar cuenta deja un aviso de éxito y no inicia sesión', () async {
+    final c = SesionController(_AuthFalso(DateTime.now));
+    await c.activarCuenta(codigo: 'codigo-valido', password: 'una frase segura');
+    expect(c.iniciada, isFalse);
+    expect(c.avisoEsExito, isTrue);
+    expect(c.aviso, contains('activada'));
+    expect(
+      c.activarCuenta(codigo: 'otro', password: 'una frase segura'),
+      throwsA(isA<ApiException>()),
+    );
   });
 }
