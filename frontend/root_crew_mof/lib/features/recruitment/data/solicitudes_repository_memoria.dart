@@ -22,7 +22,7 @@ class SolicitudesRepositoryMemoria implements SolicitudesRepository {
   @override
   Future<List<SolicitudPersonal>> listarMias() async {
     await _esperar();
-    final r = _solicitudes.toList()..sort((a, b) => b.id.compareTo(a.id));
+    final r = _solicitudes.toList()..sort((a, b) => (int.tryParse(b.id) ?? 0).compareTo(int.tryParse(a.id) ?? 0));
     return r;
   }
 
@@ -30,7 +30,7 @@ class SolicitudesRepositoryMemoria implements SolicitudesRepository {
   Future<SolicitudPersonal> enviar(NuevaSolicitud datos) async {
     await _esperar();
     final s = SolicitudPersonal(
-      id: _siguienteId++,
+      id: '${_siguienteId++}',
       puestoId: datos.puestoId!,
       puestoNombre: datos.puestoNombre ?? 'Puesto ${datos.puestoId}',
       areaNombre: datos.areaNombre,
@@ -55,7 +55,7 @@ class SolicitudesRepositoryMemoria implements SolicitudesRepository {
     final hoy = _reloj();
     _solicitudes.addAll([
       SolicitudPersonal(
-        id: _siguienteId++,
+        id: '${_siguienteId++}',
         puestoId: 3,
         puestoNombre: 'Community Manager',
         areaNombre: 'Marketing',
@@ -68,7 +68,7 @@ class SolicitudesRepositoryMemoria implements SolicitudesRepository {
         creadoEn: hoy.subtract(const Duration(days: 3)),
       ),
       SolicitudPersonal(
-        id: _siguienteId++,
+        id: '${_siguienteId++}',
         puestoId: 8,
         puestoNombre: 'Agente de Atención',
         areaNombre: 'Atención al Cliente',

@@ -10,15 +10,13 @@ import 'api_exception.dart';
 ///
 /// - Agrega `Authorization: Bearer <token>` en cada petición (el token se lee
 ///   en el momento, así un token renovado se usa sin recrear el cliente).
-/// - Agrega `X-Tenant-ID` mientras el backend no lea la empresa del JWT
-///   (en producción el backend ignora este header).
+/// - La empresa no viaja en ningún encabezado: el backend la toma del token.
 /// - Convierte cualquier error en [ApiException] y avisa con [alNoAutorizado]
 ///   cuando el servidor responde 401 (sesión vencida o token inválido).
 class HttpCliente implements ApiCliente {
   HttpCliente({
     required String baseUrl,
     String? Function()? token,
-    String? tenantId,
     this.alNoAutorizado,
     Dio? dio,
   }) : _dio = dio ??
@@ -35,9 +33,6 @@ class HttpCliente implements ApiCliente {
           final t = token?.call();
           if (t != null && t.isNotEmpty) {
             opciones.headers['Authorization'] = 'Bearer $t';
-          }
-          if (tenantId != null && tenantId.isNotEmpty) {
-            opciones.headers['X-Tenant-ID'] = tenantId;
           }
           siguiente.next(opciones);
         },

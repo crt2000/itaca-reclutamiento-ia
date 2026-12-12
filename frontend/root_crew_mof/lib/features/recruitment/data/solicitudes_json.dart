@@ -6,10 +6,10 @@ class SolicitudesJson {
   SolicitudesJson._();
 
   static const base = '/api/v1/requerimientos';
-  static String enviar(int id) => '$base/$id/enviar';
+  static String enviar(String id) => '$base/$id/enviar';
 
   static SolicitudPersonal solicitud(Map<String, dynamic> j) => SolicitudPersonal(
-        id: _entero(j['id']) ?? 0,
+        id: '${j['id'] ?? ''}',
         puestoId: _entero(j['puesto_id']) ?? 0,
         puestoNombre: '${j['puesto_nombre'] ?? ''}',
         areaNombre: j['area_nombre'] as String?,

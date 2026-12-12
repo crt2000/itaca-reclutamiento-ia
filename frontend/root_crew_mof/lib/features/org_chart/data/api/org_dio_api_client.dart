@@ -15,8 +15,6 @@ class OrgDioApiClient implements OrgApiClient {
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         headers: {
-          // Mientras no esté el login de Diego, el backend acepta X-Tenant-ID.
-          if (config.tenantId.isNotEmpty) 'X-Tenant-ID': config.tenantId,
           if (config.token != null) 'Authorization': 'Bearer ${config.token}',
         },
       ),

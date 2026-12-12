@@ -35,10 +35,11 @@ class Rutas {
 
   static const base = '/api/v1';
 
-  // auth_tenant (contrato propuesto a Diego: docs/auth_tenant/CONTRATO_API_FRONT.md)
+  // auth_tenant (backend de Diego: docs/auth_tenant/IMPLEMENTACION.md)
   static const login = '$base/auth/login';
   static const refresh = '$base/auth/refresh';
   static const logout = '$base/auth/logout';
+  static const activar = '$base/auth/activar';
   static const empresas = '$base/tenants';
   static String empresa(String id) => '$empresas/$id';
   static String administrador(String empresaId) => '${empresa(empresaId)}/administrador';
@@ -53,7 +54,7 @@ class Rutas {
   static String confirmarLote(String id) => '${lote(id)}/confirmar';
   static const exportacion = '$base/org/exportacion';
 
-  // org_chart · auditoría (contrato propuesto a Diego)
+  // org_chart · auditoría (backend de Diego)
   static const auditoria = '$base/org/auditoria';
 
   // Validación del organigrama por unidad (Diego, PR #3)
@@ -65,4 +66,9 @@ class Rutas {
   static String area(int id) => '$areas/$id';
   static const puestos = '$base/org/puestos';
   static String puesto(int id) => '$puestos/$id';
+
+  // reclutamiento · solicitudes de personal (contrato propuesto)
+  static const requerimientos = '$base/requerimientos';
+  static String aprobarRequerimiento(String id) => '$requerimientos/$id/aprobar';
+  static String observarRequerimiento(String id) => '$requerimientos/$id/observar';
 }

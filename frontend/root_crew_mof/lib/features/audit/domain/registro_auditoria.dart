@@ -17,7 +17,8 @@ enum AccionAuditoria {
 enum EntidadAuditoria {
   area('area', 'Área'),
   puesto('puesto', 'Puesto'),
-  organigrama('organigrama', 'Organigrama');
+  organigrama('organigrama', 'Organigrama'),
+  requerimiento('requerimiento', 'Solicitud de personal');
 
   const EntidadAuditoria(this.valorApi, this.etiqueta);
 

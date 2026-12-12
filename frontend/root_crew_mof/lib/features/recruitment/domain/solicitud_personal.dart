@@ -35,7 +35,8 @@ class SolicitudPersonal {
     this.creadoEn,
   });
 
-  final int id;
+  /// Identificador que entrega la API (texto, un UUID).
+  final String id;
   final int puestoId;
   final String puestoNombre;
   final String? areaNombre;

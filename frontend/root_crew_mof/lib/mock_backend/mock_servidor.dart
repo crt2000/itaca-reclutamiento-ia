@@ -10,6 +10,7 @@ import '../features/auth_tenant/domain/entities/rol.dart';
 import 'rutas_auditoria.dart';
 import 'rutas_auth_tenant.dart';
 import 'rutas_importacion.dart';
+import 'rutas_requerimientos.dart';
 
 /// Backend simulado en memoria para trabajar sin servidor (USE_MOCK=true).
 ///
@@ -55,6 +56,11 @@ class MockServidor {
   final List<Map<String, dynamic>> empresas = [];
   final List<Map<String, dynamic>> usuarios = [];
   final List<Map<String, dynamic>> auditoria = [];
+  final List<Map<String, dynamic>> requerimientos = [];
+
+  /// Invitaciones pendientes: código de un solo uso → {usuario_id, vence}.
+  /// El backend real lo envía por correo; aquí se consulta directamente.
+  final Map<String, Map<String, dynamic>> invitaciones = {};
 
   /// Lotes de importación por id (incluye `tenant_id`).
   final Map<String, Map<String, dynamic>> lotes = {};
@@ -82,6 +88,7 @@ class MockServidor {
     empresas.addAll(lista('empresas'));
     usuarios.addAll(lista('usuarios'));
     auditoria.addAll(lista('auditoria'));
+    if (datos['requerimientos'] != null) requerimientos.addAll(lista('requerimientos'));
     lotesModelo = jsonDecode(await _cargarTexto(rutaLotes)) as Map<String, dynamic>;
   }
 
@@ -134,6 +141,21 @@ class MockServidor {
       'valor_nuevo': valorNuevo,
     });
   }
+
+  /// Crea el código de activación de un usuario invitado (vence en 24 h).
+  String invitar(String usuarioId) {
+    invitaciones.removeWhere((_, i) => i['usuario_id'] == usuarioId);
+    final codigo = _token();
+    invitaciones[codigo] = {
+      'usuario_id': usuarioId,
+      'vence': reloj().add(const Duration(hours: 24)),
+    };
+    return codigo;
+  }
+
+  /// Último código vigente de un usuario (para la demo sin correo).
+  String? codigoDe(String usuarioId) =>
+      invitaciones.entries.where((e) => e.value['usuario_id'] == usuarioId).lastOrNull?.key;
 
   /// Usuario dueño de un access token vigente (null si no existe o venció).
   Map<String, dynamic>? usuarioDeToken(String? token) {
@@ -196,7 +218,7 @@ class MockServidor {
 
   static Map<String, dynamic> usuarioPublico(Map<String, dynamic> u) => {
         for (final e in u.entries)
-          if (e.key != 'password') e.key: e.value,
+          if (e.key != 'password' && e.key != 'pendiente') e.key: e.value,
       };
 
   // ------------------------------------------------------------- Atención
@@ -228,6 +250,7 @@ class MockServidor {
       RutasAuthTenant.protegida,
       RutasImportacion.manejar,
       RutasAuditoria.manejar,
+      RutasRequerimientos.manejar,
     ]) {
       final r = await modulo(this, p, s, ctx);
       if (r != null) return r.valor;

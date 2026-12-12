@@ -45,10 +45,11 @@ class _HubItacaAppState extends State<HubItacaApp> {
     final s = _sesion.sesion;
     setState(() {
       if (s == null) {
+        // Cierra diálogos abiertos de la sesión anterior (si la hubo: un aviso
+        // en el login, como "cuenta activada", no debe cerrar pantallas).
+        if (_sesionActiva != null) _navegador.currentState?.popUntil((r) => r.isFirst);
         _sesionActiva = null;
         _servicios = null;
-        // Cierra diálogos abiertos de la sesión anterior.
-        _navegador.currentState?.popUntil((r) => r.isFirst);
       } else if (_sesionActiva?.usuario.id != s.usuario.id || _servicios == null) {
         _sesionActiva = s;
         _servicios = widget.entorno.serviciosPara(

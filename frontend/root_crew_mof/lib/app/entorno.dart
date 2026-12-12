@@ -20,6 +20,7 @@ import '../features/organigrama/data/organigrama_remoto.dart';
 import '../features/recruitment/data/solicitudes_repository_api.dart';
 import '../features/recruitment/data/solicitudes_repository_memoria.dart';
 import '../features/recruitment/domain/solicitudes_repository.dart';
+import '../features/solicitudes/data/solicitudes_repository.dart' as bandejaGdh;
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -38,29 +39,25 @@ class Entorno {
 
   /// Lee la configuración de `--dart-define`.
   ///
+  /// USE_MOCK=true (por defecto) usa el backend simulado para todo;
+  /// USE_MOCK=false usa la API real para todo (login, empresas, usuarios,
+  /// auditoría, puestos e importación). No hay modo mixto: el backend exige un
+  /// token real en todas sus rutas.
+  ///
   /// Además de las de [AppConfig]:
-  ///   USE_MOCK_AUTH        login, empresas, usuarios y auditoría de ejemplo
-  ///                        (módulos de Diego). Por defecto, igual que USE_MOCK.
-  ///                        Con USE_MOCK=false y USE_MOCK_AUTH=true se entra con
-  ///                        los usuarios de ejemplo y se usan los datos reales
-  ///                        del backend de Dandy (cada empresa con su tenant_id).
   ///   MOCK_TOKEN_SEGUNDOS  vida del access token de ejemplo (por defecto 900)
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
   ///   USE_MOCK_SOLICITUDES solicitudes de personal de ejemplo (S6-N3). Por defecto
   ///                        true hasta que exista la API de Diego (S6-N1).
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
-    const definido = bool.hasEnvironment('USE_MOCK_AUTH');
-    const valor = bool.fromEnvironment('USE_MOCK_AUTH');
-    final accesoDeEjemplo = definido ? valor : config.usarMock;
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
     const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
     const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     return Entorno(
       config: config,
-      accesoDeEjemplo: accesoDeEjemplo,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
-      servidor: config.usarMock || accesoDeEjemplo
+      servidor: config.usarMock
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
               duracionSesion: const Duration(seconds: sesion),
@@ -71,7 +68,7 @@ class Entorno {
 
   final AppConfig config;
 
-  /// Backend simulado (cuando USE_MOCK o USE_MOCK_AUTH están activos).
+  /// Backend simulado (cuando USE_MOCK está activo).
   final MockServidor? servidor;
 
   /// Login, empresas, usuarios y auditoría usan el backend simulado.
@@ -97,13 +94,15 @@ class Entorno {
 
   static const _seedsPorEmpresa = {
     '11111111-1111-1111-1111-111111111111': OrgMockApi.rutaSeed,
-    '22222222-2222-2222-2222-222222222222': 'assets/mock/org_mof_mock_andina.json',
+    '22222222-2222-2222-2222-222222222222':
+        'assets/mock/org_mof_mock_andina.json',
   };
 
   /// Borrador y validación del organigrama por empresa (mientras la app esté abierta).
   final Map<String, MemoriaOrganigrama> _memoriasOrganigrama = {};
 
-  late final AuthRepository auth = AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
+  late final AuthRepository auth =
+      AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
 
   /// Repositorios de una sesión. Todos envían el token vigente y quedan
   /// limitados a la empresa del usuario.
@@ -115,17 +114,17 @@ class Entorno {
     ApiCliente api({required bool ejemplo}) => _cliente(
           ejemplo: ejemplo,
           token: token,
-          tenantId: sesion.tenantId,
-          // Con login de ejemplo, un 401 del backend real no es una sesión vencida.
-          alNoAutorizado: ejemplo || !accesoDeEjemplo ? alNoAutorizado : null,
+          alNoAutorizado: alNoAutorizado,
         );
     final acceso = api(ejemplo: accesoDeEjemplo);
-    final orgChart = _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
+    final orgChart =
+        _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
     return ServiciosSesion(
       empresas: EmpresasRepositoryImpl(acceso),
       usuarios: UsuariosRepositoryImpl(acceso),
       auditoria: AuditoriaRepository(acceso),
       importExport: ImportExportRepository(api(ejemplo: datosDeEjemplo)),
+      bandeja: bandejaGdh.SolicitudesRepository(acceso),
       orgChart: orgChart,
       // Con login y puestos reales el organigrama usa la API (estado, validación
       // y guardado). Si algo es de ejemplo, se conserva el borrador en memoria.
@@ -179,15 +178,14 @@ class Entorno {
   ApiCliente _cliente({
     required bool ejemplo,
     String? Function()? token,
-    String? tenantId,
     void Function()? alNoAutorizado,
   }) {
     final s = servidor;
-    if (ejemplo && s != null) return s.cliente(token: token, alNoAutorizado: alNoAutorizado);
+    if (ejemplo && s != null)
+      return s.cliente(token: token, alNoAutorizado: alNoAutorizado);
     return HttpCliente(
       baseUrl: config.apiBaseUrl,
       token: token,
-      tenantId: tenantId,
       alNoAutorizado: alNoAutorizado,
     );
   }
@@ -221,18 +219,15 @@ class Entorno {
   }) {
     final s = servidor;
     if (!datosDeEjemplo || s == null) {
-      // API real (S6-A5): mismo cliente HTTP que login, usuarios y auditoría.
-      // Envía el token vigente; la empresa la saca el backend del token.
-      // Solo con login de ejemplo (USE_MOCK_AUTH=true) se manda X-Tenant-ID,
-      // porque el backend no conoce ese token; y un 401 suyo no significa
-      // que la sesión venció.
+      // API real: mismo cliente HTTP que login, usuarios y auditoría.
+      // Envía el token vigente; la empresa la saca el backend del token
+      // (RN-MT-02), por eso ya no se manda X-Tenant-ID.
       return OrgChartRepositoryImpl(
         OrgApiDesdeCliente(
           HttpCliente(
             baseUrl: config.apiBaseUrl,
             token: token,
-            tenantId: accesoDeEjemplo ? sesion.tenantId : null,
-            alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+            alNoAutorizado: alNoAutorizado,
           ),
         ),
       );
@@ -264,6 +259,7 @@ class ServiciosSesion {
     required this.usuarios,
     required this.importExport,
     required this.auditoria,
+    required this.bandeja,
     required this.orgChart,
     required this.organigrama,
     required this.archivos,
@@ -276,6 +272,8 @@ class ServiciosSesion {
   final UsuariosRepository usuarios;
   final ImportExportRepository importExport;
   final AuditoriaRepository auditoria;
+  /// Bandeja de GDH para aprobar u observar solicitudes (Isabel, S6-N5).
+  final bandejaGdh.SolicitudesRepository bandeja;
   final OrgChartRepository orgChart;
 
   /// Organigrama interactivo (Edu), armado con las áreas y puestos de [orgChart].

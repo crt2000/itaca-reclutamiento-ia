@@ -3,7 +3,7 @@ import '../features/auth_tenant/domain/entities/rol.dart';
 import '../features/auth_tenant/domain/validators/validadores.dart';
 import 'mock_servidor.dart';
 
-/// auth/login, auth/refresh, auth/logout, tenants y usuarios.
+/// auth/login, auth/refresh, auth/logout, auth/activar, tenants y usuarios.
 /// Contrato: docs/auth_tenant/CONTRATO_API_FRONT.md
 class RutasAuthTenant {
   RutasAuthTenant._();
@@ -21,22 +21,54 @@ class RutasAuthTenant {
       case ['auth', 'logout']:
         s.cerrarSesion(b['refresh_token'] as String?);
         return const MockRespuesta(null);
+      case ['auth', 'activar']:
+        _activar(s, b);
+        return const MockRespuesta(null);
     }
     return null;
+  }
+
+  /// Igual que el backend: el código es de un solo uso y vence en 24 h.
+  /// Código inválido, usado o vencido → 401 con un único mensaje.
+  static void _activar(MockServidor s, Map<String, dynamic> b) {
+    final codigo = '${b['token'] ?? ''}'.trim();
+    final password = '${b['password'] ?? ''}';
+    if (codigo.length < 20 || codigo.length > 256) {
+      throw invalido('Código inválido.', campo: 'token');
+    }
+    final ePassword = Validadores.passwordNueva(password);
+    if (ePassword != null) throw invalido(ePassword, campo: 'password');
+    final invitacion = s.invitaciones.remove(codigo);
+    final vence = invitacion?['vence'] as DateTime?;
+    final usuario = s.usuarioPorId(invitacion?['usuario_id'] as String?);
+    if (usuario == null || vence == null || !s.reloj().isBefore(vence)) {
+      throw const ApiException('Invitación inválida o vencida.', codigo: 401);
+    }
+    usuario['password'] = password;
+    usuario['activo'] = true;
+    usuario.remove('pendiente');
   }
 
   static Map<String, dynamic> _login(MockServidor s, Map<String, dynamic> b) {
     final email = '${b['email'] ?? ''}'.trim().toLowerCase();
     final password = '${b['password'] ?? ''}';
     final usuario = s.usuarios.where((u) => u['email'] == email).firstOrNull;
+    // Los usuarios de ejemplo usan la clave demo; los que activaron su cuenta, la suya.
+    final clave = usuario?['password'] ?? s.passwordDemo;
     // Mismo mensaje si el correo no existe o la clave es incorrecta:
     // así no se revela qué correos están registrados.
-    if (usuario == null || password != s.passwordDemo) {
+    if (usuario == null || password != clave) {
       throw const ApiException('Correo o contraseña incorrectos.', codigo: 401);
     }
     if (usuario['activo'] != true) {
       throw const ApiException(
         'Tu usuario está desactivado. Contacta al administrador de tu empresa.',
+        codigo: 403,
+      );
+    }
+    if (usuario['pendiente'] == true) {
+      throw const ApiException(
+        'Tu cuenta aún no está activada. Usa el código que te llegó por correo.',
         codigo: 403,
       );
     }
@@ -273,6 +305,7 @@ class RutasAuthTenant {
     final eEmail = Validadores.email(email);
     if (eEmail != null) throw invalido(eEmail, campo: 'email');
     final rol = _rolAsignable(b['rol'], ctx);
+    final unidad = _unidad(b, rol);
     if (s.usuarios.any((u) => u['email'] == email)) {
       throw const ApiException('Ya existe un usuario con ese correo.', codigo: 409);
     }
@@ -284,9 +317,24 @@ class RutasAuthTenant {
       'rol': rol.valorApi,
       'tenant_id': ctx.tenantId,
       'activo': true,
+      'unidad_id': unidad,
+      // Entra recién cuando active su cuenta con el código del correo.
+      'pendiente': true,
     };
     s.usuarios.add(u);
+    s.invitar(u['id'] as String);
     return MockServidor.usuarioPublico(u);
+  }
+
+  /// Solo el Gerente de Unidad tiene unidad (422 para otro rol).
+  static int? _unidad(Map<String, dynamic> b, Rol rol) {
+    final valor = b['unidad_id'];
+    if (valor == null) return null;
+    if (valor is! int || valor < 1) throw invalido('Unidad inválida.', campo: 'unidad_id');
+    if (rol != Rol.gerenteUnidad) {
+      throw invalido('Solo el Gerente de Unidad puede tener una unidad asignada.', campo: 'unidad_id');
+    }
+    return valor;
   }
 
   static Map<String, dynamic> _editarUsuario(
@@ -325,6 +373,13 @@ class RutasAuthTenant {
 
     if (activo == true && u['activo'] != true) _validarCupo(s, ctx.tenantId);
 
+    final rolFinal = nuevoRol ?? Rol.desdeApi(u['rol'] as String?);
+    if (b.containsKey('unidad_id')) {
+      u['unidad_id'] = _unidad(b, rolFinal);
+    } else if (rolFinal != Rol.gerenteUnidad) {
+      // Al dejar de ser gerente pierde la unidad (igual que el backend).
+      u['unidad_id'] = null;
+    }
     if (nuevoRol != null) u['rol'] = nuevoRol.valorApi;
     if (activo is bool) {
       u['activo'] = activo;
