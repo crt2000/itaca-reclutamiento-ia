@@ -15,6 +15,7 @@ import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
+import '../features/seguimiento/data/seguimiento_repository.dart';
 import '../features/solicitudes/data/solicitudes_repository.dart';
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
@@ -86,6 +87,10 @@ class Entorno {
 
   /// Borrador y validación del organigrama por empresa (mientras la app esté abierta).
   final Map<String, MemoriaOrganigrama> _memoriasOrganigrama = {};
+
+  /// Seguimiento público de la postulación (sin sesión). Datos de ejemplo hasta
+  /// que exista la API pública de postulación (S7-2).
+  late final SeguimientoRepository seguimiento = SeguimientoEnMemoria();
 
   late final AuthRepository auth =
       AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));

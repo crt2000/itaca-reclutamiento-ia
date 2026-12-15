@@ -5,6 +5,8 @@ import '../features/auth_tenant/domain/entities/rol.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/presentation/pages/login_page.dart';
 import '../features/auth_tenant/presentation/sesion_controller.dart';
+import '../features/seguimiento/data/seguimiento_repository.dart';
+import '../features/seguimiento/presentation/seguimiento_page.dart';
 import '../features/shell/app_shell.dart';
 import 'entorno.dart';
 
@@ -61,6 +63,16 @@ class _HubItacaAppState extends State<HubItacaApp> {
     });
   }
 
+  void _abrirSeguimiento() {
+    _navegador.currentState?.push(MaterialPageRoute<void>(
+      builder: (_) => SeguimientoPage(
+        repositorio: widget.entorno.seguimiento,
+        modoEjemplo: true,
+        codigosDeEjemplo: SeguimientoEnMemoria.codigosDeEjemplo,
+      ),
+    ));
+  }
+
   /// Usuarios de prueba para el login (solo en modo ejemplo).
   Future<(List<UsuarioDemo>, String?)> _cargarDemo() async {
     final servidor = widget.entorno.servidor;
@@ -105,6 +117,7 @@ class _HubItacaAppState extends State<HubItacaApp> {
                 sesion: _sesion,
                 usuariosDemo: demo.data?.$1 ?? const [],
                 passwordDemo: demo.data?.$2,
+                alSeguirPostulacion: _abrirSeguimiento,
               ),
             ),
     );
