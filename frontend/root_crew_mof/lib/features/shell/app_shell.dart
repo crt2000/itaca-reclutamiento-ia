@@ -12,6 +12,7 @@ import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
 import '../org_chart/presentation/permisos_puestos.dart';
 import '../org_import_export/presentation/importacion_page.dart';
+import '../recruitment/presentation/mis_solicitudes_page.dart';
 import '../organigrama/presentation/organigrama_seccion.dart';
 import '../solicitudes/presentation/solicitudes_page.dart';
 import 'pagina_pendiente.dart';
@@ -35,6 +36,7 @@ class Destino {
 
 /// Opciones del menú que puede ver [rol], en orden.
 List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required bool modoEjemplo}) {
+  final solicitudes = s.solicitudes;
   final todos = [
     Destino(
       modulo: Modulo.empresas,
@@ -59,8 +61,28 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Organigrama',
       icono: Icons.account_tree_outlined,
       iconoActivo: Icons.account_tree,
-      construir: (_) => OrganigramaSeccion(repositorio: s.organigrama, sesion: sesion),
+      construir: (_) => OrganigramaSeccion(
+        repositorio: s.organigrama,
+        sesion: sesion,
+        puestos: s.orgChart,
+        // S6-N4: solo el gerente solicita personal (y solo si el módulo existe).
+        solicitudes: rol == Rol.gerenteUnidad ? solicitudes : null,
+        solicitudesDeEjemplo: modoEjemplo || s.solicitudesDeEjemplo,
+      ),
     ),
+    // El gerente usa "Mis solicitudes" (S6-N3); la bandeja de GDH es solo para GDH.
+    if (rol == Rol.gerenteUnidad && solicitudes != null)
+      Destino(
+        modulo: Modulo.solicitudes,
+        etiqueta: 'Solicitudes',
+        icono: Icons.person_add_alt,
+        iconoActivo: Icons.person_add_alt_1,
+        construir: (_) => MisSolicitudesPage(
+          solicitudes: solicitudes,
+          puestos: s.orgChart,
+          modoEjemplo: modoEjemplo || s.solicitudesDeEjemplo,
+        ),
+      ),
     Destino(
       modulo: Modulo.importacion,
       etiqueta: 'Importar',
@@ -95,17 +117,18 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
         modoEjemplo: modoEjemplo,
       ),
     ),
-    Destino(
-      modulo: Modulo.solicitudes,
-      etiqueta: 'Solicitudes',
-      icono: Icons.assignment_outlined,
-      iconoActivo: Icons.assignment,
-      construir: (_) => SolicitudesPage(
-        repositorio: s.solicitudes,
-        puedeRevisar: rol == Rol.analistaGdh,
-        modoEjemplo: modoEjemplo,
+    if (rol != Rol.gerenteUnidad)
+      Destino(
+        modulo: Modulo.solicitudes,
+        etiqueta: 'Solicitudes',
+        icono: Icons.assignment_outlined,
+        iconoActivo: Icons.assignment,
+        construir: (_) => SolicitudesPage(
+          repositorio: s.bandeja,
+          puedeRevisar: rol == Rol.analistaGdh,
+          modoEjemplo: modoEjemplo,
+        ),
       ),
-    ),
     Destino(
       modulo: Modulo.convocatorias,
       etiqueta: 'Convocatorias',

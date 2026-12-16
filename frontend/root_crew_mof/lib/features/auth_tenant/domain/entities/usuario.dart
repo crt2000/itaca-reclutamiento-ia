@@ -20,8 +20,7 @@ class Usuario {
   final bool activo;
   final DateTime? ultimoAcceso;
 
-  /// Unidad de negocio que valida (solo el Gerente de Unidad). Sin unidad,
-  /// el gerente puede entrar pero no puede validar el organigrama.
+  /// Unidad de negocio asignada (la que valida un Gerente de Unidad).
   final int? unidadId;
 
   /// "Ana Torres" -> "AT".

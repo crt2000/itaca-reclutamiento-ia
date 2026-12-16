@@ -75,8 +75,8 @@ void main() {
       'gerente@grupoitaca.test': [
         'Puestos',
         'Organigrama',
-        'Historial',
         'Solicitudes',
+        'Historial',
         'Convocatorias',
       ],
       'analista@grupoitaca.test': [

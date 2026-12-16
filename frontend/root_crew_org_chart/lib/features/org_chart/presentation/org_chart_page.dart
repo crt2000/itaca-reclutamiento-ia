@@ -360,6 +360,10 @@ class _FichaNodo extends StatelessWidget {
                   'requisitos se mostrarán aquí cuando se conecte la API de '
                   'puestos (Dandy) y la vista de detalle (Dayana).'),
             ],
+            if (esPuesto && c.accionPuesto?.call(context, n) != null) ...[
+              const Divider(height: 24),
+              c.accionPuesto!(context, n)!,
+            ],
             if (c.puedeEditar) ...[
               const Divider(height: 24),
               Wrap(

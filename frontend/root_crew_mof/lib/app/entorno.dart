@@ -14,9 +14,14 @@ import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
 import '../features/org_chart/domain/repositories/org_chart_repository.dart';
 import '../features/org_import_export/data/import_export_repository.dart';
+import '../features/organigrama/data/organigrama_api.dart';
 import '../features/organigrama/data/organigrama_desde_puestos.dart';
+import '../features/organigrama/data/organigrama_remoto.dart';
+import '../features/recruitment/data/solicitudes_repository_api.dart';
+import '../features/recruitment/data/solicitudes_repository_memoria.dart';
+import '../features/recruitment/domain/solicitudes_repository.dart';
 import '../features/seguimiento/data/seguimiento_repository.dart';
-import '../features/solicitudes/data/solicitudes_repository.dart';
+import '../features/solicitudes/data/solicitudes_repository.dart' as bandejaGdh;
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
 
@@ -29,8 +34,8 @@ class Entorno {
     bool? accesoDeEjemplo,
     this.archivos = const ServicioArchivosFilePicker(),
     Future<String> Function(String ruta)? cargarTexto,
-  })  : accesoDeEjemplo =
-            (accesoDeEjemplo ?? config.usarMock) && servidor != null,
+    this.solicitudesDeEjemplo = true,
+  })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
   /// Lee la configuración de `--dart-define`.
@@ -43,13 +48,16 @@ class Entorno {
   /// Además de las de [AppConfig]:
   ///   MOCK_TOKEN_SEGUNDOS  vida del access token de ejemplo (por defecto 900)
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
+  ///   USE_MOCK_SOLICITUDES solicitudes de personal de ejemplo (S6-N3). Por defecto
+  ///                        true hasta que exista la API de Diego (S6-N1).
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
-    const sesion =
-        int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
+    const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
+    const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     return Entorno(
       config: config,
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
       servidor: config.usarMock
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
@@ -69,6 +77,12 @@ class Entorno {
 
   final ServicioArchivos archivos;
   final Future<String> Function(String ruta) _cargarTexto;
+
+  /// Solicitudes de personal en memoria (no la API de Diego).
+  final bool solicitudesDeEjemplo;
+
+  /// Solicitudes de ejemplo por usuario: se conservan entre inicios de sesión.
+  final Map<String, SolicitudesRepository> _solicitudesEjemplo = {};
 
   /// Puestos, importación y exportación usan datos de ejemplo.
   bool get datosDeEjemplo => config.usarMock && servidor != null;
@@ -115,17 +129,54 @@ class Entorno {
       usuarios: UsuariosRepositoryImpl(acceso),
       auditoria: AuditoriaRepository(acceso),
       importExport: ImportExportRepository(api(ejemplo: datosDeEjemplo)),
-      solicitudes: SolicitudesRepository(acceso),
+      bandeja: bandejaGdh.SolicitudesRepository(acceso),
       orgChart: orgChart,
-      organigrama: OrganigramaDesdePuestos(
-        orgChart,
-        nombreEmpresa: sesion.tenantNombre,
-        memoria: _memoriasOrganigrama.putIfAbsent(
-            sesion.tenantId, MemoriaOrganigrama.new),
-        alCambiar: _auditarOrganigrama(sesion),
-      ),
+      // Con login y puestos reales el organigrama usa la API (estado, validación
+      // y guardado). Si algo es de ejemplo, se conserva el borrador en memoria.
+      organigrama: accesoDeEjemplo || datosDeEjemplo
+          ? OrganigramaDesdePuestos(
+              orgChart,
+              nombreEmpresa: sesion.tenantNombre,
+              memoria:
+                  _memoriasOrganigrama.putIfAbsent(sesion.tenantId, MemoriaOrganigrama.new),
+              alCambiar: _auditarOrganigrama(sesion),
+            )
+          : OrganigramaRemoto(
+              orgChart,
+              OrganigramaApi(api(ejemplo: false)),
+              nombreEmpresa: sesion.tenantNombre,
+              usuarioId: sesion.usuario.id,
+              usuarioNombre: sesion.usuario.nombre,
+              unidadId: sesion.usuario.unidadId,
+            ),
       archivos: archivos,
       datosDeEjemplo: datosDeEjemplo,
+      solicitudes: _solicitudes(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      solicitudesDeEjemplo: solicitudesDeEjemplo,
+    );
+  }
+
+  /// S6-N3: solicitudes de personal del usuario de la sesión.
+  SolicitudesRepository _solicitudes(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (solicitudesDeEjemplo) {
+      return _solicitudesEjemplo.putIfAbsent(
+        '${sesion.tenantId}/${sesion.usuario.id}',
+        () => SolicitudesRepositoryMemoria(
+          solicitante: sesion.usuario.nombre,
+          conEjemplos: datosDeEjemplo,
+        ),
+      );
+    }
+    return SolicitudesRepositoryApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -213,18 +264,21 @@ class ServiciosSesion {
     required this.usuarios,
     required this.importExport,
     required this.auditoria,
-    required this.solicitudes,
+    required this.bandeja,
     required this.orgChart,
     required this.organigrama,
     required this.archivos,
     this.datosDeEjemplo = false,
+    this.solicitudes,
+    this.solicitudesDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
   final UsuariosRepository usuarios;
   final ImportExportRepository importExport;
   final AuditoriaRepository auditoria;
-  final SolicitudesRepository solicitudes;
+  /// Bandeja de GDH para aprobar u observar solicitudes (Isabel, S6-N5).
+  final bandejaGdh.SolicitudesRepository bandeja;
   final OrgChartRepository orgChart;
 
   /// Organigrama interactivo (Edu), armado con las áreas y puestos de [orgChart].
@@ -233,4 +287,10 @@ class ServiciosSesion {
 
   /// Puestos e importación usan datos de ejemplo (no el backend real).
   final bool datosDeEjemplo;
+
+  /// Solicitudes de personal (S6-N3). null = la sección no se muestra.
+  final SolicitudesRepository? solicitudes;
+
+  /// Las solicitudes usan datos de ejemplo (no la API de Diego).
+  final bool solicitudesDeEjemplo;
 }

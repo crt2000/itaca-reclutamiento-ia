@@ -107,7 +107,7 @@ void main() {
     await abrirYEntrar(tester, 'gerente@grupoitaca.test');
     await tester.tap(find.text('Solicitudes'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('GDH: El MOF no tiene competencias técnicas'), findsOneWidget);
+    expect(find.textContaining('GDH: Indica si los puestos son temporales'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Aprobar'), findsNothing);
   });
 }
