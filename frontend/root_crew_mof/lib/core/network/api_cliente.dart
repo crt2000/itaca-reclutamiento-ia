@@ -57,6 +57,16 @@ class Rutas {
   // org_chart · auditoría (backend de Diego)
   static const auditoria = '$base/org/auditoria';
 
+  // Validación del organigrama por unidad (Diego, PR #3)
+  static const organigramaEstado = '$base/org/organigrama/estado';
+  static const organigramaValidar = '$base/org/organigrama/validar';
+
+  // Áreas y puestos (Dandy): lo que guarda el constructor del organigrama
+  static const areas = '$base/org/areas';
+  static String area(int id) => '$areas/$id';
+  static const puestos = '$base/org/puestos';
+  static String puesto(int id) => '$puestos/$id';
+
   // reclutamiento · solicitudes de personal (contrato propuesto)
   static const requerimientos = '$base/requerimientos';
   static String aprobarRequerimiento(String id) => '$requerimientos/$id/aprobar';

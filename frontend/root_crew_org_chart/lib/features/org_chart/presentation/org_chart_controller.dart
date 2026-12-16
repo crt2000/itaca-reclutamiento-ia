@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../data/org_repository.dart';
 import '../domain/org_models.dart';
@@ -17,6 +17,11 @@ class OrgChartController extends ChangeNotifier {
   RolUsuario rol = RolUsuario.gerenteUnidad;
   String usuario = 'Gerente Demo';
 
+  /// Acción extra que la app integrada muestra en la ficha de un puesto
+  /// (por ejemplo "Solicitar personal"). Devuelve null si no aplica a ese nodo.
+  /// La demo suelta no la define y no muestra nada.
+  Widget? Function(BuildContext context, OrgNodo puesto)? accionPuesto;
+
   int _seq = 1000;
 
   List<OrgNodo> get nodos => _org?.nodos ?? const [];
@@ -24,8 +29,13 @@ class OrgChartController extends ChangeNotifier {
   String? get validadoPor => _org?.validadoPor;
   DateTime? get validadoEn => _org?.validadoEn;
   bool get puedeValidar => rol == RolUsuario.gerenteUnidad;
+
+  /// En la demo suelta el gerente puede editar. Con el backend real solo
+  /// consulta y valida (la matriz RBAC no le da `org.write`): se pone en false.
+  bool gerenteEdita = true;
+
   bool get puedeEditar =>
-      rol == RolUsuario.gerenteUnidad ||
+      (gerenteEdita && rol == RolUsuario.gerenteUnidad) ||
       rol == RolUsuario.adminEmpresa ||
       rol == RolUsuario.analistaGdh;
 
@@ -72,13 +82,54 @@ class OrgChartController extends ChangeNotifier {
 
   // --- Edición: cualquier cambio vuelve el estado a borrador ---
 
+  Future<void> _cola = Future<void>.value();
+
+  /// Espera a que terminen los guardados pendientes (útil en pruebas).
+  Future<void> validarColaParaPruebas() => _cola;
+
   void _huboCambio() {
     final org = _org!;
     org.estado = EstadoOrganigrama.borrador;
     org.validadoPor = null;
     org.validadoEn = null;
+    aviso = null;
     version++;
-    _repo.guardarNodos(org.nodos);
+    if (_repo is! OrgRepoRemoto) {
+      _repo.guardarNodos(org.nodos); // demo / datos de ejemplo: inmediato
+      notifyListeners();
+      return;
+    }
+    // Backend real: los guardados se encolan para llegar en orden.
+    _cola = _cola.then((_) async {
+      try {
+        await _repo.guardarNodos(org.nodos);
+        await _recargar();
+      } on OrgRepoException catch (e) {
+        await _fallo(e.mensaje, true);
+      } on Object catch (e) {
+        await _fallo('No se pudo guardar el cambio: $e', true);
+      }
+    });
+    notifyListeners();
+  }
+
+  /// Vuelve a consultar el organigrama sin mostrar el indicador de carga.
+  Future<void> _recargar() async {
+    _org = await _repo.cargar();
+    version++;
+    notifyListeners();
+  }
+
+  Future<void> _fallo(String mensaje, bool remoto) async {
+    if (remoto) {
+      try {
+        _org = await _repo.cargar();
+      } on Object {
+        // se conserva lo que había en pantalla
+      }
+    }
+    aviso = mensaje;
+    version++;
     notifyListeners();
   }
 
@@ -167,13 +218,31 @@ class OrgChartController extends ChangeNotifier {
 
   Future<bool> validar() async {
     if (!puedeValidar || _org == null) return false;
-    final r = await _repo.validar(usuario);
-    _org!
-      ..estado = EstadoOrganigrama.validado
-      ..validadoPor = r.por
-      ..validadoEn = r.en;
-    version++;
-    notifyListeners();
-    return true;
+    final remoto = _repo is OrgRepoRemoto;
+    try {
+      await _cola; // que los cambios pendientes ya estén guardados
+      final r = await _repo.validar(usuario);
+      aviso = null;
+      if (remoto) {
+        await _recargar();
+        return true;
+      }
+      _org!
+        ..estado = EstadoOrganigrama.validado
+        ..validadoPor = r.por
+        ..validadoEn = r.en;
+      version++;
+      notifyListeners();
+      return true;
+    } on OrgConflictoException catch (e) {
+      // 409: otro cambio llegó antes. Se recarga y se avisa.
+      await _fallo(
+          '${e.mensaje} Ya se recargó el organigrama: revísalo y vuelve a validar.',
+          remoto);
+      return false;
+    } on OrgRepoException catch (e) {
+      await _fallo(e.mensaje, remoto);
+      return false;
+    }
   }
 }

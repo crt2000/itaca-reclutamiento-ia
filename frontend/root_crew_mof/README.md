@@ -206,3 +206,27 @@ Los errores 404 / 409 / 422 del backend se muestran en pantalla con el mensaje `
 `assets/mock/org_mof_mock.json`: 2 unidades de negocio (Marketing y Conversemos) con 3 subáreas,
 10 puestos (los mismos nombres del organigrama de Edu) y 6 procesos MAPRO.
 **No son MOF reales de Ítaca.** Un puesto (Analista de Calidad) no tiene MOF a propósito, para ver ese estado.
+
+## Semana 6 · Dayana (S6-A5 y S6-N3)
+
+### S6-A5 · Perfiles de puesto contra la API real
+- Los puestos usan el mismo cliente HTTP que login, usuarios y auditoría (`core/network/HttpCliente`), a través de
+  `features/org_chart/data/api/org_api_desde_cliente.dart`: token de la sesión, renovación automática, cierre de
+  sesión con 401 y errores en el formato `{"error": {"mensaje"}}`.
+- Sin `X-Tenant-ID` con login real (la empresa sale del token). Solo se envía con `USE_MOCK_AUTH=true`.
+- El Gerente de Unidad solo consulta: se ocultan "Nuevo puesto", "Editar" y "Eliminar"
+  (`features/org_chart/presentation/permisos_puestos.dart`, permiso `org.write` de la matriz de Diego).
+
+```bash
+flutter run -d linux --dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=false \
+  --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+### S6-N3 · Solicitar personal (Gerente de Unidad)
+- Menú del gerente → **Solicitudes**: sus solicitudes con estado (enviada, aprobada, observada con comentario de GDH)
+  y el botón **Solicitar personal**.
+- Pantalla: elige un puesto activo de su unidad, ve el perfil (MOF) en lectura y completa motivo, cantidad y fecha.
+  Un puesto sin MOF no se puede solicitar.
+- Para el atajo desde el organigrama (S6-N4, Edu): `SolicitarPersonalPage(puestos: ..., solicitudes: ..., puestoInicialId: id)`.
+- Datos de ejemplo por defecto (`USE_MOCK_SOLICITUDES=true`) hasta que exista la API de Diego (S6-N1).
+  Contrato propuesto: [`docs/recruitment/CONTRATO_SOLICITUD_PERSONAL.md`](../../docs/recruitment/CONTRATO_SOLICITUD_PERSONAL.md).
