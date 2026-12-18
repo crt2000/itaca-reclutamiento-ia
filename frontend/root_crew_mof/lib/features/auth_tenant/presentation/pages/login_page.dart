@@ -23,9 +23,13 @@ class LoginPage extends StatefulWidget {
     required this.sesion,
     this.usuariosDemo = const [],
     this.passwordDemo,
+    this.alSeguirPostulacion,
   });
 
   final SesionController sesion;
+
+  /// Abre la consulta pública de una postulación (sin iniciar sesión).
+  final VoidCallback? alSeguirPostulacion;
 
   /// Atajos para la demo (vacío con la API real).
   final List<UsuarioDemo> usuariosDemo;
@@ -200,6 +204,11 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: _enviando ? null : _abrirActivacion,
                                 child: const Text('¿Te invitaron? Activa tu cuenta'),
                               ),
+                              if (widget.alSeguirPostulacion != null)
+                                TextButton(
+                                  onPressed: _enviando ? null : widget.alSeguirPostulacion,
+                                  child: const Text('¿Postulaste? Sigue tu postulación'),
+                                ),
                             ],
                           ),
                         ),
