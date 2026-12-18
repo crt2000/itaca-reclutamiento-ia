@@ -80,3 +80,13 @@ Desde otra terminal en `backend`: `.\.venv\Scripts\python.exe -m pytest -v`. Con
 - La matriz es propuesta para GDH. Validación por unidad asignada. Para cuentas iniciales reales, secretos/SMTP y `python -m app.modules.auth_tenant.bootstrap --production` con `DEMO_MODE=false`.
 - No publicar `.env`, claves JWT, tokens, credenciales ni datos reales. Las credenciales PostgreSQL del Docker local son exclusivamente para desarrollo.
 - S6-A2 se considera cerrado cuando **otra persona** del equipo ejecuta este README y confirma login, CORS y consulta real. Guardar evidencia sin tokens ni contraseñas.
+
+## S6-N1 · Solicitud de personal
+
+`app/modules/recruitment` expone `/api/v1/requerimientos`. Contrato con ejemplos: [`docs/recruitment/CONTRATO_API_REQUERIMIENTOS.md`](../docs/recruitment/CONTRATO_API_REQUERIMIENTOS.md). Migración `recruitment_0001` agrega tabla, permisos e integridad multiempresa. El gerente solicita de su propia unidad con organigrama validado y MOF activo; GDH observa o aprueba. Primero validar la unidad con la API de organigrama, luego crear borrador y enviarlo. ID de solicitud UUID (string para Flutter); ID de puesto entero. Para demostrar el flujo HTTP y generar OpenAPI/evidencia **sin credenciales**, con el servidor iniciado y solo datos demo:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/demo_semana6.py
+```
+
+Guarda `.local_evidencias/S6_Diego_evidencia.json` y `S6_Diego_OpenAPI_real.json` (privados/no versionados); crea una solicitud demo aprobada y su auditoría. No modifica el MOF ni borra datos. Para repetir el aislamiento Redis ejecutar además `scripts/demo_entregables.py` **antes** de esta demo: el script histórico modifica/restaura un puesto y devuelve la unidad a borrador. No ejecutar los scripts demo sobre datos reales.
