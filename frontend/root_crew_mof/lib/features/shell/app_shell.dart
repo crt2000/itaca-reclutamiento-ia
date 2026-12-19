@@ -8,6 +8,7 @@ import '../auth_tenant/domain/entities/sesion.dart';
 import '../auth_tenant/domain/repositories/auth_tenant_repositories.dart';
 import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
+import '../convocatorias/presentation/convocatorias_page.dart';
 import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
 import '../org_chart/presentation/permisos_puestos.dart';
@@ -134,13 +135,24 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Convocatorias',
       icono: Icons.campaign_outlined,
       iconoActivo: Icons.campaign,
-      construir: (_) => PaginaPendiente(
-        titulo: 'Convocatorias',
-        icono: Icons.campaign_outlined,
-        mensaje: 'Aquí GDH revisará, editará y publicará las convocatorias que se generan '
-            'al aprobar una solicitud (siguiente semana).',
-        modoEjemplo: modoEjemplo,
-      ),
+      construir: (_) {
+        final convocatorias = s.convocatorias;
+        if (convocatorias == null) {
+          return PaginaPendiente(
+            titulo: 'Convocatorias',
+            icono: Icons.campaign_outlined,
+            mensaje: 'Aquí GDH revisará, editará y publicará las convocatorias que se generan '
+                'al aprobar una solicitud.',
+            modoEjemplo: modoEjemplo,
+          );
+        }
+        return ConvocatoriasPage(
+          repositorio: convocatorias,
+          // GDH edita y publica; el gerente solo consulta las de su unidad.
+          puedeGestionar: rol == Rol.analistaGdh,
+          modoEjemplo: modoEjemplo || s.convocatoriasDeEjemplo,
+        );
+      },
     ),
     Destino(
       modulo: Modulo.postulacion,
