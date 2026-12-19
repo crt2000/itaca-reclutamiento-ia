@@ -127,10 +127,19 @@ class MockServidor {
     String? valorAnterior,
     String? valorNuevo,
   }) {
+    var fecha = reloj();
+    for (final registro in auditoria) {
+      if (registro['tenant_id'] != tenantId) continue;
+      final anterior = DateTime.tryParse('${registro['fecha']}');
+      if (anterior != null && !fecha.isAfter(anterior)) {
+        fecha = anterior.add(const Duration(microseconds: 1)).toUtc();
+      }
+    }
+
     auditoria.add({
       'id': nuevoId('a'),
       'tenant_id': tenantId,
-      'fecha': ahoraIso(),
+      'fecha': fecha.toUtc().toIso8601String(),
       'usuario': {'id': usuario['id'], 'nombre': usuario['nombre']},
       'accion': accion,
       'entidad': entidad,
