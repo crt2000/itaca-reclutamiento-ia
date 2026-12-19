@@ -9,6 +9,9 @@ import '../features/audit/data/auditoria_repository.dart';
 import '../features/auth_tenant/data/auth_tenant_repositories_impl.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dart';
+import '../features/convocatorias/data/convocatorias_repository_api.dart';
+import '../features/convocatorias/data/convocatorias_repository_memoria.dart';
+import '../features/convocatorias/domain/convocatorias_repository.dart';
 import '../features/org_chart/data/api/org_api_desde_cliente.dart';
 import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
@@ -35,6 +38,7 @@ class Entorno {
     this.archivos = const ServicioArchivosFilePicker(),
     Future<String> Function(String ruta)? cargarTexto,
     this.solicitudesDeEjemplo = true,
+    this.convocatoriasDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -50,14 +54,19 @@ class Entorno {
   ///   MOCK_SESION_SEGUNDOS vida máxima de la sesión de ejemplo (por defecto 28800 = 8 h)
   ///   USE_MOCK_SOLICITUDES solicitudes de personal de ejemplo (S6-N3). Por defecto
   ///                        true hasta que exista la API de Diego (S6-N1).
+  ///   USE_MOCK_CONVOCATORIAS convocatorias de ejemplo (S7-5). Por defecto true
+  ///                        hasta que la API de Dandy (S6-N2) esté en develop.
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
     const sesion = int.fromEnvironment('MOCK_SESION_SEGUNDOS', defaultValue: 28800);
     const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
+    const convocatoriasDeEjemplo =
+        bool.fromEnvironment('USE_MOCK_CONVOCATORIAS', defaultValue: true);
     return Entorno(
       config: config,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
+      convocatoriasDeEjemplo: convocatoriasDeEjemplo,
       servidor: config.usarMock
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
@@ -80,6 +89,12 @@ class Entorno {
 
   /// Solicitudes de personal en memoria (no la API de Diego).
   final bool solicitudesDeEjemplo;
+
+  /// Convocatorias en memoria (no la API de Dandy).
+  final bool convocatoriasDeEjemplo;
+
+  /// Convocatorias de ejemplo por empresa: se conservan entre inicios de sesión.
+  final Map<String, ConvocatoriasRepository> _convocatoriasEjemplo = {};
 
   /// Solicitudes de ejemplo por usuario: se conservan entre inicios de sesión.
   final Map<String, SolicitudesRepository> _solicitudesEjemplo = {};
@@ -153,6 +168,29 @@ class Entorno {
       datosDeEjemplo: datosDeEjemplo,
       solicitudes: _solicitudes(sesion, token: token, alNoAutorizado: alNoAutorizado),
       solicitudesDeEjemplo: solicitudesDeEjemplo,
+      convocatorias: _convocatorias(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      convocatoriasDeEjemplo: convocatoriasDeEjemplo,
+    );
+  }
+
+  /// S7-5: convocatorias de la sesión (API de Dandy o datos de ejemplo).
+  ConvocatoriasRepository _convocatorias(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (convocatoriasDeEjemplo) {
+      return _convocatoriasEjemplo.putIfAbsent(
+        sesion.tenantId,
+        ConvocatoriasRepositoryMemoria.new,
+      );
+    }
+    return ConvocatoriasRepositoryApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -271,6 +309,8 @@ class ServiciosSesion {
     this.datosDeEjemplo = false,
     this.solicitudes,
     this.solicitudesDeEjemplo = false,
+    this.convocatorias,
+    this.convocatoriasDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -293,4 +333,10 @@ class ServiciosSesion {
 
   /// Las solicitudes usan datos de ejemplo (no la API de Diego).
   final bool solicitudesDeEjemplo;
+
+  /// Convocatorias (S7-5). null = la sección muestra la pantalla pendiente.
+  final ConvocatoriasRepository? convocatorias;
+
+  /// Las convocatorias usan datos de ejemplo (no la API de Dandy).
+  final bool convocatoriasDeEjemplo;
 }
