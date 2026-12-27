@@ -1,0 +1,35 @@
+name: Evidencias Dayana S9-4 (temporal)
+
+# Rama temporal: genera las capturas de la app real y el PDF del informe para el PR #18.
+# No se fusiona; Dayana la borra al terminar.
+on:
+  push:
+    branches: ['evidencias/dayana-s9-4']
+
+permissions:
+  contents: write
+
+jobs:
+  evidencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generar capturas y PDF
+        working-directory: frontend/root_crew_mof
+        run: |
+          flutter pub get
+          mkdir -p test/evidencias/fonts
+          cp ../../evidencias/*.dart test/evidencias/
+          F="$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")/bin/cache/artifacts/material_fonts"
+          cp "$F"/Roboto-Light.ttf "$F"/Roboto-Regular.ttf "$F"/Roboto-Medium.ttf "$F"/Roboto-Bold.ttf "$F"/MaterialIcons-Regular.otf test/evidencias/fonts/
+          flutter test test/evidencias/s9_4_test.dart
+          mkdir -p ../../salida && cp -r build/evidencias/. ../../salida/ && cp pubspec.lock ../../salida/
+      - name: Guardar resultado en esta rama
+        run: |
+          git add salida
+          git -c user.name=evidencias -c user.email=evidencias@users.noreply.github.com commit -qm "Capturas S9-4"
+          git push origin HEAD:"${GITHUB_REF_NAME}"
