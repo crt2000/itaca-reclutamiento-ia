@@ -12,6 +12,8 @@ dependencies:
   dio: ^5.4.0
   file_picker: ^13.4.1
   provider: ^6.1.5+1
+  # S9-4: informe por candidato en PDF (modo de ejemplo; con backend lo genera S9-1).
+  pdf: ^3.11.1
   # Organigrama interactivo de Edu (S5): se usa su paquete tal cual, sin copiarlo.
   root_crew_org_chart:
     path: ../root_crew_org_chart

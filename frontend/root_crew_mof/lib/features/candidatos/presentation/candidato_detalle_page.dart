@@ -6,6 +6,8 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/utils/fechas.dart';
 import '../../../core/widgets/aviso.dart';
 import '../../../core/widgets/chip_modo_ejemplo.dart';
+import '../../informes/domain/informes_repository.dart';
+import '../../informes/presentation/informe_candidato_page.dart';
 import '../../org_chart/presentation/widgets/comunes.dart';
 import '../domain/candidato.dart';
 import '../domain/candidatos_repository.dart';
@@ -21,12 +23,16 @@ class CandidatoDetallePage extends StatefulWidget {
     required this.candidatoId,
     required this.archivos,
     this.modoEjemplo = false,
+    this.informes,
   });
 
   final CandidatosRepository repositorio;
   final String candidatoId;
   final ServicioArchivos archivos;
   final bool modoEjemplo;
+
+  /// S9-4: informe para la entrevista. null = sin botón "Ver informe".
+  final InformesRepository? informes;
 
   @override
   State<CandidatoDetallePage> createState() => _CandidatoDetallePageState();
@@ -59,6 +65,17 @@ class _CandidatoDetallePageState extends State<CandidatoDetallePage> {
     } finally {
       if (mounted) setState(() => _descargando = false);
     }
+  }
+
+  void _verInforme(Candidato c) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => InformeCandidatoPage(
+        repositorio: widget.informes!,
+        candidatoId: c.id,
+        archivos: widget.archivos,
+        modoEjemplo: widget.modoEjemplo,
+      ),
+    ));
   }
 
   Future<void> _copiar(String texto, String que) async {
@@ -230,6 +247,17 @@ class _CandidatoDetallePageState extends State<CandidatoDetallePage> {
                 if (e.evaluadaEn != null) 'evaluado el ${formatearFechaHora(e.evaluadaEn)}',
               ].join(' · '),
               style: secundario,
+            ),
+          ],
+          if (widget.informes != null) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.tonalIcon(
+                onPressed: () => _verInforme(c),
+                icon: const Icon(Icons.description_outlined),
+                label: const Text('Ver informe'),
+              ),
             ),
           ],
         ],

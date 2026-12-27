@@ -256,3 +256,20 @@ decisión es S8-3 y puede abrir `CandidatoDetallePage(repositorio: ..., candidat
 
 Datos de ejemplo por defecto (`USE_MOCK_CANDIDATOS=true`). Contrato propuesto:
 [`docs/candidatos/CONTRATO_API_CANDIDATOS.md`](../../docs/candidatos/CONTRATO_API_CANDIDATOS.md).
+
+## Informe por candidato (S9-4 · Dayana)
+
+Para preparar la entrevista. GDH lo abre desde el detalle del candidato con **Ver informe**. El panel
+del gerente (S9-3, Isabel) puede abrir `InformeCandidatoPage(repositorio: ..., candidatoId: ..., archivos: ...)`.
+
+- **Nivel de correspondencia** (alta / media / baja) con el puntaje y el resumen. Si no cumple un
+  mínimo, la correspondencia es baja aunque sume puntos.
+- **Cumplimiento del perfil**: cada requisito con su resultado y sus puntos.
+- **Fortalezas**, con la evidencia del CV.
+- **Aspectos a explorar en la entrevista**, cada uno con una pregunta sugerida (se puede copiar).
+- Botón **Descargar PDF** (A4). En escritorio va en el encabezado y en celular, fijo abajo.
+
+El informe se arma con datos ya calculados (sin volver a llamar a la IA). En modo de ejemplo
+(`USE_MOCK_INFORMES=true`, por defecto) la app lo arma con `ArmadorInforme` y genera el PDF con el
+paquete `pdf`. Con el backend, ambos vienen de S9-1. Contrato propuesto:
+[`docs/informes/CONTRATO_API_INFORMES.md`](../../docs/informes/CONTRATO_API_INFORMES.md).

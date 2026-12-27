@@ -161,6 +161,7 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
                       puesto: c.puestoNombre,
                       archivos: s.archivos,
                       modoEjemplo: modoEjemplo || s.candidatosDeEjemplo,
+                      informes: s.informes,
                     ),
                   ))
               : null,
