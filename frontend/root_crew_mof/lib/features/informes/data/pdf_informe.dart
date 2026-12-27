@@ -232,13 +232,13 @@ class PdfInforme {
         ),
       );
 
-  /// " (rúbrica X, modelo Y)" o "" si no hay datos.
+  /// ". Rúbrica X · modelo Y" o "" si no hay datos.
   static String _trazabilidad(InformeCandidato i) {
     final partes = [
-      if (i.rubricaVersion != null) 'rúbrica ${i.rubricaVersion}',
+      if (i.rubricaVersion != null) 'Rúbrica ${i.rubricaVersion}',
       if (i.modelo != null) 'modelo ${i.modelo}',
     ];
-    return partes.isEmpty ? '' : ' (${partes.join(', ')})';
+    return partes.isEmpty ? '' : '. ${partes.join(' · ')}';
   }
 
   static String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
