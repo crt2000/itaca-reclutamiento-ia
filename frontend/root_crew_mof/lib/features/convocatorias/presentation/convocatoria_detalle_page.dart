@@ -21,6 +21,7 @@ class ConvocatoriaDetallePage extends StatefulWidget {
     required this.puedeGestionar,
     required this.alCambiar,
     this.modoEjemplo = false,
+    this.alVerPostulantes,
   });
 
   final ConvocatoriasRepository repositorio;
@@ -30,6 +31,9 @@ class ConvocatoriaDetallePage extends StatefulWidget {
   /// Avisa a la lista que esta convocatoria cambió.
   final void Function(Convocatoria) alCambiar;
   final bool modoEjemplo;
+
+  /// S8-4 (Dayana): abre los postulantes (solo en convocatorias publicadas).
+  final void Function(BuildContext context, Convocatoria convocatoria)? alVerPostulantes;
 
   @override
   State<ConvocatoriaDetallePage> createState() => _ConvocatoriaDetallePageState();
@@ -298,6 +302,17 @@ class _ConvocatoriaDetallePageState extends State<ConvocatoriaDetallePage> {
                       icono: Icons.check_circle_outline,
                       tono: TonoAviso.exito,
                     ),
+                    if (widget.alVerPostulantes != null) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.icon(
+                          onPressed: () => widget.alVerPostulantes!(context, c),
+                          icon: const Icon(Icons.people_alt_outlined, size: 18),
+                          label: const Text('Ver postulantes'),
+                        ),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 16),
                   _TextoCanal(

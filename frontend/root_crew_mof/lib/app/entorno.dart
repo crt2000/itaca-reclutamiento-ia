@@ -9,6 +9,9 @@ import '../features/audit/data/auditoria_repository.dart';
 import '../features/auth_tenant/data/auth_tenant_repositories_impl.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dart';
+import '../features/candidatos/data/candidatos_api.dart';
+import '../features/candidatos/data/candidatos_en_memoria.dart';
+import '../features/candidatos/domain/candidatos_repository.dart';
 import '../features/convocatorias/data/convocatorias_repository_api.dart';
 import '../features/convocatorias/data/convocatorias_repository_memoria.dart';
 import '../features/convocatorias/domain/convocatorias_repository.dart';
@@ -39,6 +42,7 @@ class Entorno {
     Future<String> Function(String ruta)? cargarTexto,
     this.solicitudesDeEjemplo = true,
     this.convocatoriasDeEjemplo = true,
+    this.candidatosDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -56,6 +60,8 @@ class Entorno {
   ///                        true hasta que exista la API de Diego (S6-N1).
   ///   USE_MOCK_CONVOCATORIAS convocatorias de ejemplo (S7-5). Por defecto true
   ///                        hasta que la API de Dandy (S6-N2) esté en develop.
+  ///   USE_MOCK_CANDIDATOS  candidatos y puntajes de ejemplo (S8-4). Por defecto
+  ///                        true hasta que existan las APIs S7-2, S8-1 y S8-2.
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
@@ -63,8 +69,10 @@ class Entorno {
     const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     const convocatoriasDeEjemplo =
         bool.fromEnvironment('USE_MOCK_CONVOCATORIAS', defaultValue: true);
+    const candidatosDeEjemplo = bool.fromEnvironment('USE_MOCK_CANDIDATOS', defaultValue: true);
     return Entorno(
       config: config,
+      candidatosDeEjemplo: candidatosDeEjemplo,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
       servidor: config.usarMock
@@ -92,6 +100,12 @@ class Entorno {
 
   /// Convocatorias en memoria (no la API de Dandy).
   final bool convocatoriasDeEjemplo;
+
+  /// Candidatos y puntajes en memoria (S8-4).
+  final bool candidatosDeEjemplo;
+
+  /// Candidatos de ejemplo por empresa: se conservan entre inicios de sesión.
+  final Map<String, CandidatosRepository> _candidatosEjemplo = {};
 
   /// Convocatorias de ejemplo por empresa: se conservan entre inicios de sesión.
   final Map<String, ConvocatoriasRepository> _convocatoriasEjemplo = {};
@@ -170,6 +184,26 @@ class Entorno {
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatorias: _convocatorias(sesion, token: token, alNoAutorizado: alNoAutorizado),
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
+      candidatos: _candidatos(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      candidatosDeEjemplo: candidatosDeEjemplo,
+    );
+  }
+
+  /// S8-4: candidatos de las convocatorias de la empresa (solo GDH los ve).
+  CandidatosRepository _candidatos(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (candidatosDeEjemplo) {
+      return _candidatosEjemplo.putIfAbsent(sesion.tenantId, CandidatosEnMemoria.new);
+    }
+    return CandidatosApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -311,6 +345,8 @@ class ServiciosSesion {
     this.solicitudesDeEjemplo = false,
     this.convocatorias,
     this.convocatoriasDeEjemplo = false,
+    this.candidatos,
+    this.candidatosDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -339,4 +375,10 @@ class ServiciosSesion {
 
   /// Las convocatorias usan datos de ejemplo (no la API de Dandy).
   final bool convocatoriasDeEjemplo;
+
+  /// Candidatos de cada convocatoria (S8-4). null = sin botón "Ver postulantes".
+  final CandidatosRepository? candidatos;
+
+  /// Los candidatos usan datos de ejemplo.
+  final bool candidatosDeEjemplo;
 }

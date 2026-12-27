@@ -8,6 +8,7 @@ import '../auth_tenant/domain/entities/sesion.dart';
 import '../auth_tenant/domain/repositories/auth_tenant_repositories.dart';
 import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
+import '../candidatos/presentation/candidatos_convocatoria_page.dart';
 import '../convocatorias/presentation/convocatorias_page.dart';
 import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
@@ -151,6 +152,18 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
           // GDH edita y publica; el gerente solo consulta las de su unidad.
           puedeGestionar: rol == Rol.analistaGdh,
           modoEjemplo: modoEjemplo || s.convocatoriasDeEjemplo,
+          // S8-4: solo GDH revisa postulantes (datos personales y puntajes).
+          alVerPostulantes: rol == Rol.analistaGdh && s.candidatos != null
+              ? (context, c) => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => CandidatosConvocatoriaPage(
+                      repositorio: s.candidatos!,
+                      convocatoriaId: c.id,
+                      puesto: c.puestoNombre,
+                      archivos: s.archivos,
+                      modoEjemplo: modoEjemplo || s.candidatosDeEjemplo,
+                    ),
+                  ))
+              : null,
         );
       },
     ),
