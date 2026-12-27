@@ -90,3 +90,15 @@ Desde otra terminal en `backend`: `.\.venv\Scripts\python.exe -m pytest -v`. Con
 ```
 
 Guarda `.local_evidencias/S6_Diego_evidencia.json` y `S6_Diego_OpenAPI_real.json` (privados/no versionados); crea una solicitud demo aprobada y su auditoría. No modifica el MOF ni borra datos. Para repetir el aislamiento Redis ejecutar además `scripts/demo_entregables.py` **antes** de esta demo: el script histórico modifica/restaura un puesto y devuelve la unidad a borrador. No ejecutar los scripts demo sobre datos reales.
+
+## S6-N2 · Convocatoria generada del perfil
+
+`app/modules/convocatorias` expone `/api/v1/convocatorias`. Contrato: [`docs/convocatorias/CONTRATO_API_CONVOCATORIAS.md`](../docs/convocatorias/CONTRATO_API_CONVOCATORIAS.md). Migración `convocatorias_0001` (después de `recruitment_0001`). GDH genera la convocatoria de una solicitud **aprobada**: texto para redes y texto para bolsa de trabajo, a partir del `perfil_snapshot`. Estados: borrador → en_revision → publicada; GDH puede editar, regenerar, devolver con comentario y publicar. El gerente solo consulta las de su unidad. El generador es intercambiable (`generador.py`); hoy usa plantillas, sin servicios externos.
+
+Para regenerar los ejemplos y el OpenAPI (base en memoria, no toca la base local):
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/generar_convocatorias_s6.py
+```
+
+Escribe `entregas/S6_Dandy_Convocatorias_ejemplo.json` y `entregas/S6_Dandy_API.json`.
