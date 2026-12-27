@@ -41,7 +41,7 @@ class RutasAuditoria {
                 if (e.key != 'tenant_id') e.key: e.value,
             })
         .toList()
-      ..sort((a, b) => '${b['fecha']}'.compareTo('${a['fecha']}'));
+      ..sort((a, b) => DateTime.parse('${b['fecha']}').compareTo(DateTime.parse('${a['fecha']}')));
     return MockRespuesta(paginar(lista, p));
   }
 }

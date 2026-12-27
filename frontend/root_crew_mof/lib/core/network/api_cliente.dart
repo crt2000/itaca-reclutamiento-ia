@@ -71,4 +71,12 @@ class Rutas {
   static const requerimientos = '$base/requerimientos';
   static String aprobarRequerimiento(String id) => '$requerimientos/$id/aprobar';
   static String observarRequerimiento(String id) => '$requerimientos/$id/observar';
+
+  // reclutamiento · convocatorias (Dandy, S6-N2)
+  static const convocatorias = '$base/convocatorias';
+  static String convocatoria(String id) => '$convocatorias/$id';
+  static String regenerarConvocatoria(String id) => '${convocatoria(id)}/regenerar';
+  static String enviarRevisionConvocatoria(String id) => '${convocatoria(id)}/enviar-revision';
+  static String devolverConvocatoria(String id) => '${convocatoria(id)}/devolver';
+  static String publicarConvocatoria(String id) => '${convocatoria(id)}/publicar';
 }

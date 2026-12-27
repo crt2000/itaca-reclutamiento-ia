@@ -1,0 +1,38 @@
+name: Flutter
+
+# S7-5 · Pruebas automáticas de la app Flutter en cada Pull Request hacia develop.
+# (Las pruebas del backend con pytest van en su propio archivo: S7-6, Diego.)
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: analyze y test (root_crew_mof)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/root_crew_mof
+    steps:
+      - uses: actions/checkout@v4
+
+      # root_crew_org_chart exige Dart ^3.13.7: el canal stable debe traerlo.
+      # Si falla por la versión del SDK, fija aquí la de tu PC (flutter --version).
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependencias
+        run: flutter pub get
+
+      # --no-fatal-infos: los avisos de estilo (infos) no bloquean; errores y warnings sí.
+      # Quitar el flag cuando `flutter analyze` local no muestre infos.
+      - name: Análisis estático
+        run: flutter analyze --no-fatal-infos
+
+      - name: Pruebas
+        run: flutter test

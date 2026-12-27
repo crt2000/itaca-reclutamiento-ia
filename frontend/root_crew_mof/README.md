@@ -230,3 +230,12 @@ flutter run -d linux --dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=fa
 - Para el atajo desde el organigrama (S6-N4, Edu): `SolicitarPersonalPage(puestos: ..., solicitudes: ..., puestoInicialId: id)`.
 - Datos de ejemplo por defecto (`USE_MOCK_SOLICITUDES=true`) hasta que exista la API de Diego (S6-N1).
   Contrato propuesto: [`docs/recruitment/CONTRATO_SOLICITUD_PERSONAL.md`](../../docs/recruitment/CONTRATO_SOLICITUD_PERSONAL.md).
+
+## Convocatorias (S7-5 · Isabel)
+
+Bandeja de convocatorias: GDH ve, edita, envía a revisión, devuelve (con comentario) y publica; el gerente solo
+consulta las de su unidad. Los textos son texto plano y se pueden copiar por canal (redes / bolsa de trabajo).
+
+- Por defecto usa **datos de ejemplo** (`USE_MOCK_CONVOCATORIAS=true`).
+- Con la API de Dandy (S6-N2) en `develop`: `--dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=false --dart-define=USE_MOCK_SOLICITUDES=false --dart-define=USE_MOCK_CONVOCATORIAS=false --dart-define=API_BASE_URL=http://127.0.0.1:8000`
+- Pendiente: enlace público por canal con `?f=` (S7-1).
