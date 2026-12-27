@@ -239,3 +239,20 @@ consulta las de su unidad. Los textos son texto plano y se pueden copiar por can
 - Por defecto usa **datos de ejemplo** (`USE_MOCK_CONVOCATORIAS=true`).
 - Con la API de Dandy (S6-N2) en `develop`: `--dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=false --dart-define=USE_MOCK_SOLICITUDES=false --dart-define=USE_MOCK_CONVOCATORIAS=false --dart-define=API_BASE_URL=http://127.0.0.1:8000`
 - Pendiente: enlace público por canal con `?f=` (S7-1).
+
+## Detalle del candidato (S8-4 · Dayana)
+
+Solo **Analista GDH**: Convocatorias → una **publicada** → **Ver postulantes** → un candidato.
+
+- **Puntaje 0–100** y su **desglose por requisito**: los mínimos marcan "cumple / no cumple" y los
+  deseables suman según su peso; cada uno con su explicación y la evidencia del CV.
+- **Alertas**: texto oculto en el CV que se ignoró y mínimos no cumplidos. La IA no descarta a nadie:
+  la decisión "pasa / no pasa" es de GDH (bandeja S8-3, Isabel).
+- **CV** convertido a datos (experiencia, formación, conocimientos) y botón para descargar el archivo original.
+- **Respuestas** a las preguntas del puesto y **datos de contacto**.
+
+La lista "Postulantes" es mínima (solo para llegar al detalle): la bandeja completa con filtros y
+decisión es S8-3 y puede abrir `CandidatoDetallePage(repositorio: ..., candidatoId: ..., archivos: ...)`.
+
+Datos de ejemplo por defecto (`USE_MOCK_CANDIDATOS=true`). Contrato propuesto:
+[`docs/candidatos/CONTRATO_API_CANDIDATOS.md`](../../docs/candidatos/CONTRATO_API_CANDIDATOS.md).
