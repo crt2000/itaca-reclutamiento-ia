@@ -163,8 +163,8 @@ void main() {
     testWidgets('celular: todo en una columna, sin desbordes', (tester) async {
       tamano(tester, _celular);
       await _abrirDetalle(tester, 'cand-003');
+      // Un desborde (overflow) hace fallar la prueba por sí solo.
       expect(find.text('58 de 100'), findsOneWidget);
-      expect(tester.takeException(), isNull);
 
       await tester.scrollUntilVisible(
         find.text('Datos del postulante'),
@@ -172,7 +172,6 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Datos del postulante'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 
