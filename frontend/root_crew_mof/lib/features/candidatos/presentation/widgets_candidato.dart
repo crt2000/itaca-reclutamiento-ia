@@ -91,8 +91,15 @@ class DecisionChip extends StatelessWidget {
         children: [
           Icon(icono, size: 16, color: texto),
           const SizedBox(width: 6),
-          Text(decision.etiqueta,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: texto)),
+          // En pantallas angostas o con letra grande se recorta con "…".
+          Flexible(
+            child: Text(
+              decision.etiqueta,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: texto),
+            ),
+          ),
         ],
       ),
     );
