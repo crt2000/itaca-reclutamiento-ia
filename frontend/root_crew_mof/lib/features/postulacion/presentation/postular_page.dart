@@ -100,14 +100,19 @@ class _PostularPageState extends State<PostularPage> {
     _c.elegirCv(ArchivoCv(nombre: elegido.nombre, bytes: elegido.bytes));
   }
 
-  void _bajar() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      _scroll.animateTo(
+  /// Baja hasta el final para mostrar el aviso de error. El aviso aparece con
+  /// animación y alarga la página mientras bajamos: se repite hasta llegar.
+  void _bajar([int intentos = 3]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!_scroll.hasClients || !mounted) return;
+      await _scroll.animateTo(
         _scroll.position.maxScrollExtent,
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
       );
+      if (!mounted || !_scroll.hasClients) return;
+      final p = _scroll.position;
+      if (intentos > 1 && p.pixels < p.maxScrollExtent - 1) _bajar(intentos - 1);
     });
   }
 
