@@ -181,7 +181,11 @@ void main() {
       expect(find.text('Convocatorias abiertas'), findsOneWidget);
       await tester.tap(find.text('Analista de Contenidos'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.textContaining('Postular toma unos 5 minutos'), 300);
+      await tester.scrollUntilVisible(
+        find.textContaining('Postular toma unos 5 minutos'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.textContaining('Postular toma unos 5 minutos'), findsOneWidget);
       await tester.tap(find.text('Postular'));
       await tester.pumpAndSettle();
