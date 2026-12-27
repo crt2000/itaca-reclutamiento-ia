@@ -137,7 +137,7 @@ void main() {
       expect(j['tipo_documento'], 'dni');
       expect(j['telefono'], '987654321');
       expect(j['consentimiento'], {'aceptado': true, 'version': '2026-12-v1'});
-      expect(j['respuestas'], contains({'pregunta_id': 'p-1', 'respuesta': 'si'}));
+      expect(j['respuestas'], contains(equals({'pregunta_id': 'p-1', 'respuesta': 'si'})));
       expect(j['fuente'], 'linkedin');
     });
 
@@ -181,6 +181,7 @@ void main() {
       expect(find.text('Convocatorias abiertas'), findsOneWidget);
       await tester.tap(find.text('Analista de Contenidos'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.textContaining('Postular toma unos 5 minutos'), 300);
       expect(find.textContaining('Postular toma unos 5 minutos'), findsOneWidget);
       await tester.tap(find.text('Postular'));
       await tester.pumpAndSettle();
