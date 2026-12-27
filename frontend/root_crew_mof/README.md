@@ -239,3 +239,20 @@ consulta las de su unidad. Los textos son texto plano y se pueden copiar por can
 - Por defecto usa **datos de ejemplo** (`USE_MOCK_CONVOCATORIAS=true`).
 - Con la API de Dandy (S6-N2) en `develop`: `--dart-define=USE_MOCK=false --dart-define=USE_MOCK_AUTH=false --dart-define=USE_MOCK_SOLICITUDES=false --dart-define=USE_MOCK_CONVOCATORIAS=false --dart-define=API_BASE_URL=http://127.0.0.1:8000`
 - Pendiente: enlace público por canal con `?f=` (S7-1).
+
+## Portal del postulante (S7-3 · Dayana)
+
+Sin iniciar sesión: en el login, **"¿Buscas empleo? Mira las convocatorias y postula"**.
+
+1. **Convocatorias abiertas** y su detalle (texto publicado por GDH).
+2. **Postular en 4 pasos**, pensado para celular: tus datos → tu CV → preguntas del puesto → confirmar.
+   Cada paso se valida al pulsar "Siguiente".
+   - CV en PDF o Word (.docx), máximo 5 MB, revisando el **tipo real** del archivo (no solo la extensión).
+   - Consentimiento obligatorio (Ley N.º 29733) y se guarda su versión.
+3. **Confirmación con el código** de seguimiento (`POST-AAAA-NNNN`). El botón "Seguir mi postulación"
+   abre el seguimiento de Edu (S7-4) con ese código.
+
+Enlace directo para redes (S7-1): `/?convocatoria=<id>&f=linkedin` abre la convocatoria lista para postular.
+
+Datos de ejemplo por defecto (`USE_MOCK_POSTULACION=true`) hasta que exista la API pública S7-2.
+Contrato propuesto para Diego: [`docs/postulacion/CONTRATO_API_POSTULACION.md`](../../docs/postulacion/CONTRATO_API_POSTULACION.md).
