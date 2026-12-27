@@ -229,8 +229,11 @@ void main() {
       expect(find.text('Paso 4 de 4'), findsOneWidget);
       await tester.tap(find.text('Enviar postulación'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byType(CheckboxListTile),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Para postular debes aceptar el tratamiento de tus datos.'), findsOneWidget);
 
       await tester.tap(find.byType(CheckboxListTile));

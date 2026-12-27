@@ -100,12 +100,27 @@ class _PostularPageState extends State<PostularPage> {
     _c.elegirCv(ArchivoCv(nombre: elegido.nombre, bytes: elegido.bytes));
   }
 
+  void _bajar() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   Future<void> _enviar() async {
     FocusScope.of(context).unfocus();
+    final pasoAntes = _c.indice;
     final r = await _c.enviar();
     if (!mounted) return;
     if (r == null) {
-      _subir();
+      // Si volvió a un paso anterior con errores, se ve desde arriba; si el
+      // problema está en este paso (consentimiento o error del servidor), el
+      // mensaje está abajo, junto a la casilla.
+      _c.indice == pasoAntes ? _bajar() : _subir();
       return;
     }
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
