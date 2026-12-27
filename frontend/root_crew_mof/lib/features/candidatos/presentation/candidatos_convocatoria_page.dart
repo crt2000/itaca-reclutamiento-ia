@@ -87,21 +87,31 @@ class _CandidatosConvocatoriaPageState extends State<CandidatosConvocatoriaPage>
                 separatorBuilder: (_, __) => const Divider(height: 1, indent: 76),
                 itemBuilder: (context, i) {
                   final c = items[i];
+                  // En celular la etiqueta va debajo para no apretar el nombre.
+                  final angosto = MediaQuery.sizeOf(context).width < 600;
+                  final decision = DecisionChip(decision: c.decision);
                   return ListTile(
                     onTap: () => _abrir(c),
                     leading: PuntajeCirculo(puntaje: c.puntaje, tamano: 44),
                     title: Text(c.nombreCompleto),
-                    subtitle: Text(
-                      [
-                        c.codigo,
-                        if (c.cumpleMinimos == false) 'No cumple un mínimo',
-                        if (c.postuladoEn != null) formatearFecha(c.postuladoEn),
-                      ].join(' · '),
-                      style: c.cumpleMinimos == false
-                          ? TextStyle(color: tema.colorScheme.error)
-                          : null,
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          [
+                            c.codigo,
+                            if (c.cumpleMinimos == false) 'No cumple un mínimo',
+                            if (c.postuladoEn != null) formatearFecha(c.postuladoEn),
+                          ].join(' · '),
+                          style: c.cumpleMinimos == false
+                              ? TextStyle(color: tema.colorScheme.error)
+                              : null,
+                        ),
+                        if (angosto) ...[const SizedBox(height: 6), decision],
+                      ],
                     ),
-                    trailing: DecisionChip(decision: c.decision),
+                    trailing: angosto ? null : decision,
                   );
                 },
               ),
