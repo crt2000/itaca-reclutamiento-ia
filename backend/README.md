@@ -102,3 +102,11 @@ Para regenerar los ejemplos y el OpenAPI (base en memoria, no toca la base local
 ```
 
 Escribe `entregas/S6_Dandy_Convocatorias_ejemplo.json` y `entregas/S6_Dandy_API.json`.
+
+## S7-1 · Publicar convocatoria
+
+`/convocatorias/{id}/enlaces` (enlace por canal con `?f=`), `/pieza` (PNG con logo y color de la empresa) y `/cerrar`. Migración `convocatorias_0002`; nueva dependencia `pillow` y variable `APP_PUBLIC_URL` (obligatoria con `DEMO_MODE=false`). Contrato: sección «Publicación (S7-1)» de [`CONTRATO_API_CONVOCATORIAS.md`](../docs/convocatorias/CONTRATO_API_CONVOCATORIAS.md). Ejemplos:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/generar_publicacion_s7.py
+```

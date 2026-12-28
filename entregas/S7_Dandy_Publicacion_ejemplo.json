@@ -1,0 +1,168 @@
+{
+  "nota": "Datos de ejemplo (app/seed.py).",
+  "convocatorias": [
+    {
+      "puesto": "MKT-003",
+      "publicar_200": {
+        "id": "7650353b-070b-4313-bc25-06941a38c5f0",
+        "tenant_id": "11111111-1111-1111-1111-111111111111",
+        "requerimiento_id": "d74f1054-8ad9-4ecb-a6b1-50ee90087ee6",
+        "unidad_id": 1,
+        "puesto_id": 3,
+        "puesto_nombre": "Diseñador Gráfico",
+        "estado": "publicada",
+        "titulo": "Diseñador Gráfico – Diseño y Contenido",
+        "texto_redes": "📢 ¡En Grupo Ítaca (demo) buscamos Diseñador Gráfico!\n\nProducir piezas gráficas alineadas a la identidad visual.\n\n🔹 Lo que harás:\n• Diseñar flyers y piezas de convocatoria\n• Gestionar versiones y correcciones\n\n✅ Buscamos:\n• Técnico o bachiller en Diseño Gráfico\n• Dominio de Illustrator y Photoshop\n\n⭐ Suma si tienes:\n• Motion graphics\n• Figma\n\n📍 Área: Diseño y Contenido · 2 vacantes\n\n¡Postula y forma parte del equipo!\n\n#Empleo #Convocatoria #TrabajoEnPerú #DiseñadorGráfico",
+        "texto_bolsa": "Diseñador Gráfico – Diseño y Contenido\n\nEmpresa: Grupo Ítaca (demo)\nÁrea: Diseño y Contenido\nVacantes: 2\nIncorporación estimada: 27/01/2027\n\nObjetivo del puesto\nProducir piezas gráficas alineadas a la identidad visual.\n\nFunciones principales\n- Diseñar flyers y piezas de convocatoria\n- Gestionar versiones y correcciones\n\nResponsabilidades\n- Entregar piezas en los plazos acordados\n\nRequisitos mínimos\n- Técnico o bachiller en Diseño Gráfico\n- Dominio de Illustrator y Photoshop\n\nRequisitos deseables\n- Motion graphics\n- Figma\n\nCompetencias\n- Creatividad\n- Apertura a la retroalimentación\n\nPostulación: completa el formulario del enlace de esta convocatoria. Tus datos personales se tratan conforme a la Ley N.º 29733, Ley de Protección de Datos Personales.",
+        "cantidad": 2,
+        "fecha_requerida": "2027-01-27",
+        "perfil_version": 1,
+        "perfil_actual_version": 1,
+        "perfil_desactualizado": false,
+        "generador": "plantilla",
+        "generador_version": "1",
+        "editado": false,
+        "comentario_revision": null,
+        "creado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_en": "2026-12-28T23:10:08.038446Z",
+        "cerrado_por": null,
+        "cerrado_en": null,
+        "alertas_texto": [],
+        "created_at": "2026-12-28T23:10:07.611934Z",
+        "updated_at": "2026-12-28T23:10:08.039971Z"
+      },
+      "enlaces_200": {
+        "convocatoria_id": "7650353b-070b-4313-bc25-06941a38c5f0",
+        "enlaces": [
+          {
+            "fuente": "linkedin",
+            "nombre": "LinkedIn",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=linkedin"
+          },
+          {
+            "fuente": "facebook",
+            "nombre": "Facebook",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=facebook"
+          },
+          {
+            "fuente": "instagram",
+            "nombre": "Instagram",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=instagram"
+          },
+          {
+            "fuente": "whatsapp",
+            "nombre": "WhatsApp",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=whatsapp"
+          },
+          {
+            "fuente": "bolsa",
+            "nombre": "Bolsa de trabajo",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=bolsa"
+          },
+          {
+            "fuente": "correo",
+            "nombre": "Correo",
+            "url": "https://app.example.test/?convocatoria=7650353b-070b-4313-bc25-06941a38c5f0&f=correo"
+          }
+        ]
+      }
+    },
+    {
+      "puesto": "CON-003",
+      "publicar_200": {
+        "id": "94fbc949-baab-41ab-a54d-5c135c4c2335",
+        "tenant_id": "11111111-1111-1111-1111-111111111111",
+        "requerimiento_id": "0b0e8b9b-9e9f-4ddb-b478-844933dff587",
+        "unidad_id": 4,
+        "puesto_id": 9,
+        "puesto_nombre": "Asesor de Atención",
+        "estado": "publicada",
+        "titulo": "Asesor de Atención – Atención al Cliente",
+        "texto_redes": "📢 ¡En Grupo Ítaca (demo) buscamos Asesor de Atención!\n\nBrindar orientación clara y empática a los usuarios.\n\n🔹 Lo que harás:\n• Responder consultas por los canales asignados\n• Registrar los casos atendidos\n\n✅ Buscamos:\n• Secundaria completa\n• 6 meses en atención al cliente\n\n⭐ Suma si tienes:\n• Estudios técnicos o universitarios\n\n📍 Área: Atención al Cliente · 1 vacante\n\n¡Postula y forma parte del equipo!\n\n#Empleo #Convocatoria #TrabajoEnPerú #AsesorDeAtención",
+        "texto_bolsa": "Asesor de Atención – Atención al Cliente\n\nEmpresa: Grupo Ítaca (demo)\nÁrea: Atención al Cliente\nVacantes: 1\nIncorporación estimada: 27/01/2027\n\nObjetivo del puesto\nBrindar orientación clara y empática a los usuarios.\n\nFunciones principales\n- Responder consultas por los canales asignados\n- Registrar los casos atendidos\n\nResponsabilidades\n- Calidad de la información brindada\n\nRequisitos mínimos\n- Secundaria completa\n- 6 meses en atención al cliente\n\nRequisitos deseables\n- Estudios técnicos o universitarios\n\nCompetencias\n- Empatía\n- Escucha activa\n- Tolerancia a la presión\n\nPostulación: completa el formulario del enlace de esta convocatoria. Tus datos personales se tratan conforme a la Ley N.º 29733, Ley de Protección de Datos Personales.",
+        "cantidad": 1,
+        "fecha_requerida": "2027-01-27",
+        "perfil_version": 1,
+        "perfil_actual_version": 1,
+        "perfil_desactualizado": false,
+        "generador": "plantilla",
+        "generador_version": "1",
+        "editado": false,
+        "comentario_revision": null,
+        "creado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_en": "2026-12-28T23:10:08.497996Z",
+        "cerrado_por": null,
+        "cerrado_en": null,
+        "alertas_texto": [],
+        "created_at": "2026-12-28T23:10:07.986326Z",
+        "updated_at": "2026-12-28T23:10:08.497996Z"
+      },
+      "enlaces_200": {
+        "convocatoria_id": "94fbc949-baab-41ab-a54d-5c135c4c2335",
+        "enlaces": [
+          {
+            "fuente": "linkedin",
+            "nombre": "LinkedIn",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=linkedin"
+          },
+          {
+            "fuente": "facebook",
+            "nombre": "Facebook",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=facebook"
+          },
+          {
+            "fuente": "instagram",
+            "nombre": "Instagram",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=instagram"
+          },
+          {
+            "fuente": "whatsapp",
+            "nombre": "WhatsApp",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=whatsapp"
+          },
+          {
+            "fuente": "bolsa",
+            "nombre": "Bolsa de trabajo",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=bolsa"
+          },
+          {
+            "fuente": "correo",
+            "nombre": "Correo",
+            "url": "https://app.example.test/?convocatoria=94fbc949-baab-41ab-a54d-5c135c4c2335&f=correo"
+          }
+        ]
+      },
+      "cerrar_200": {
+        "id": "94fbc949-baab-41ab-a54d-5c135c4c2335",
+        "tenant_id": "11111111-1111-1111-1111-111111111111",
+        "requerimiento_id": "0b0e8b9b-9e9f-4ddb-b478-844933dff587",
+        "unidad_id": 4,
+        "puesto_id": 9,
+        "puesto_nombre": "Asesor de Atención",
+        "estado": "cerrada",
+        "titulo": "Asesor de Atención – Atención al Cliente",
+        "texto_redes": "📢 ¡En Grupo Ítaca (demo) buscamos Asesor de Atención!\n\nBrindar orientación clara y empática a los usuarios.\n\n🔹 Lo que harás:\n• Responder consultas por los canales asignados\n• Registrar los casos atendidos\n\n✅ Buscamos:\n• Secundaria completa\n• 6 meses en atención al cliente\n\n⭐ Suma si tienes:\n• Estudios técnicos o universitarios\n\n📍 Área: Atención al Cliente · 1 vacante\n\n¡Postula y forma parte del equipo!\n\n#Empleo #Convocatoria #TrabajoEnPerú #AsesorDeAtención",
+        "texto_bolsa": "Asesor de Atención – Atención al Cliente\n\nEmpresa: Grupo Ítaca (demo)\nÁrea: Atención al Cliente\nVacantes: 1\nIncorporación estimada: 27/01/2027\n\nObjetivo del puesto\nBrindar orientación clara y empática a los usuarios.\n\nFunciones principales\n- Responder consultas por los canales asignados\n- Registrar los casos atendidos\n\nResponsabilidades\n- Calidad de la información brindada\n\nRequisitos mínimos\n- Secundaria completa\n- 6 meses en atención al cliente\n\nRequisitos deseables\n- Estudios técnicos o universitarios\n\nCompetencias\n- Empatía\n- Escucha activa\n- Tolerancia a la presión\n\nPostulación: completa el formulario del enlace de esta convocatoria. Tus datos personales se tratan conforme a la Ley N.º 29733, Ley de Protección de Datos Personales.",
+        "cantidad": 1,
+        "fecha_requerida": "2027-01-27",
+        "perfil_version": 1,
+        "perfil_actual_version": 1,
+        "perfil_desactualizado": false,
+        "generador": "plantilla",
+        "generador_version": "1",
+        "editado": false,
+        "comentario_revision": null,
+        "creado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "publicado_en": "2026-12-28T23:10:08.497996Z",
+        "cerrado_por": "638bd625-7382-4894-9263-ac33441c602c",
+        "cerrado_en": "2026-12-28T23:10:08.889992Z",
+        "alertas_texto": [],
+        "created_at": "2026-12-28T23:10:07.986326Z",
+        "updated_at": "2026-12-28T23:10:08.892564Z"
+      }
+    }
+  ]
+}

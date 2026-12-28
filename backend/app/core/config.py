@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     # Orígenes exactos adicionales (JSON en .env). Loopback dinámico solo en demo.
     cors_origins: list[str] = []
+    # Dirección pública de la app Flutter, para los enlaces de postulación (S7-1).
+    app_public_url: str = ""
     redis_url: str = "redis://127.0.0.1:6380/0"
     smtp_host: str = ""
     smtp_port: int = 587

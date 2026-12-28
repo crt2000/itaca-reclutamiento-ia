@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -69,6 +69,23 @@ def devolver(conv_id: UUID, db: Db, actor: Gdh, data: s.Devolver):
 @router.post('/{conv_id}/publicar', response_model=s.ConvocatoriaOut, summary='Publicar convocatoria revisada (GDH)')
 def publicar(conv_id: UUID, db: Db, actor: Gdh, data: s.Publicar | None = None):
     return svc.publish(db, actor, conv_id, data.perfil_revisado if data else False)
+
+
+@router.post('/{conv_id}/cerrar', response_model=s.ConvocatoriaOut, summary='Cerrar convocatoria publicada: deja de recibir postulaciones (GDH)')
+def cerrar(conv_id: UUID, db: Db, actor: Gdh):
+    return svc.close(db, actor, conv_id)
+
+
+@router.get('/{conv_id}/enlaces', response_model=s.EnlacesOut, summary='Enlaces públicos por canal (?f=) de una convocatoria publicada')
+def enlaces(conv_id: UUID, db: Db, actor: Reader):
+    return svc.links(db, actor, conv_id)
+
+
+@router.get('/{conv_id}/pieza', response_class=Response, summary='Pieza gráfica PNG con el logo y color de la empresa',
+            responses={200: {'content': {'image/png': {}}, 'description': 'Imagen PNG'}})
+def pieza(conv_id: UUID, db: Db, actor: Reader, formato: s.FormatoPieza = 'cuadrada'):
+    return Response(svc.artwork(db, actor, conv_id, formato), media_type='image/png', headers={
+        'Content-Disposition': f'inline; filename="convocatoria_{conv_id}_{formato}.png"', 'Cache-Control': 'no-store'})
 
 
 @router.get('/{conv_id}/historial', response_model=Page[AuditOut], summary='Historial de cambios de la convocatoria')
