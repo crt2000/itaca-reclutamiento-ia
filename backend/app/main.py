@@ -8,6 +8,7 @@ from app.modules.auth_tenant.router import router as auth_router
 from app.core.errors import register_error_handlers
 from app.modules.recruitment.router import router as recruitment_router
 from app.modules.convocatorias.router import router as convocatorias_router
+from app.modules.cv.router import router as cv_router
 from app.modules.org_mof.router import router as org_mof_router
 from app.modules.org_mof.router_importacion import router as org_importacion_router
 
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     api.include_router(org_importacion_router, prefix=settings.api_prefix)
     api.include_router(recruitment_router, prefix=settings.api_prefix)
     api.include_router(convocatorias_router, prefix=settings.api_prefix)
+    api.include_router(cv_router, prefix=settings.api_prefix)
 
     @api.get("/health", tags=["Sistema"])
     def health():

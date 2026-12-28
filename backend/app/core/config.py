@@ -1,4 +1,5 @@
 import uuid
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -34,6 +35,11 @@ class Settings(BaseSettings):
     # Importación
     import_max_bytes: int = 5 * 1024 * 1024
     import_max_rows: int = 5000
+
+    # IA (S8-1). "reglas" no envía datos fuera del sistema.
+    ia_proveedor: Literal["reglas", "claude"] = "reglas"
+    ia_modelo: str = "claude-opus-5-6"
+    anthropic_api_key: str = ""
 
 
 settings = Settings()
