@@ -1,0 +1,95 @@
+{
+  "resumen": {
+    "convocatorias": 3,
+    "postulantes": 14,
+    "con_terna": 1,
+    "dias_solicitud_a_terna": 18.5,
+    "dias_publicacion_a_terna": 14.5
+  },
+  "convocatorias": [
+    {
+      "convocatoria_id": "00000000-0000-0000-0000-000000000001",
+      "titulo": "Analista de Contenidos",
+      "estado": "cerrada",
+      "postulantes": 8,
+      "evaluados": 8,
+      "cumplen_minimos": 5,
+      "revisados": 6,
+      "pasan": 4,
+      "en_terna": 3,
+      "terna_en": "2026-12-19T21:00:00Z",
+      "dias_solicitud_a_terna": 18.5,
+      "dias_publicacion_a_terna": 14.5
+    },
+    {
+      "convocatoria_id": "00000000-0000-0000-0000-000000000002",
+      "titulo": "Asesor de Atención al Cliente",
+      "estado": "publicada",
+      "postulantes": 6,
+      "evaluados": 4,
+      "cumplen_minimos": 2,
+      "revisados": 0,
+      "pasan": 0,
+      "en_terna": 0,
+      "terna_en": null,
+      "dias_solicitud_a_terna": null,
+      "dias_publicacion_a_terna": null
+    },
+    {
+      "convocatoria_id": "00000000-0000-0000-0000-000000000003",
+      "titulo": "Diseñador Gráfico",
+      "estado": "publicada",
+      "postulantes": 0,
+      "evaluados": 0,
+      "cumplen_minimos": 0,
+      "revisados": 0,
+      "pasan": 0,
+      "en_terna": 0,
+      "terna_en": null,
+      "dias_solicitud_a_terna": null,
+      "dias_publicacion_a_terna": null
+    }
+  ],
+  "fuentes": [
+    {
+      "fuente": "linkedin",
+      "postulantes": 6,
+      "evaluados": 5,
+      "cumplen_minimos": 4,
+      "porcentaje_cumplen": 80.0,
+      "puntaje_promedio": 71.4,
+      "en_terna": 2,
+      "pocos_datos": false
+    },
+    {
+      "fuente": "facebook",
+      "postulantes": 6,
+      "evaluados": 6,
+      "cumplen_minimos": 2,
+      "porcentaje_cumplen": 33.3,
+      "puntaje_promedio": 48.7,
+      "en_terna": 1,
+      "pocos_datos": false
+    },
+    {
+      "fuente": "directo",
+      "postulantes": 1,
+      "evaluados": 1,
+      "cumplen_minimos": 1,
+      "porcentaje_cumplen": 100.0,
+      "puntaje_promedio": 58.0,
+      "en_terna": 0,
+      "pocos_datos": true
+    },
+    {
+      "fuente": "bolsa",
+      "postulantes": 1,
+      "evaluados": 0,
+      "cumplen_minimos": 0,
+      "porcentaje_cumplen": null,
+      "puntaje_promedio": null,
+      "en_terna": 0,
+      "pocos_datos": true
+    }
+  ]
+}
