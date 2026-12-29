@@ -41,7 +41,8 @@ CASOS = [  # (unidad, código de puesto, motivo interno, cantidad)
 ]
 
 
-def main():
+def generar():
+    """Crea las convocatorias en una base en memoria. Devuelve (cliente HTTP, call, cabecera GDH, ejemplos)."""
     eng = create_engine('sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool)
 
     @event.listens_for(eng, 'connect')
@@ -102,7 +103,11 @@ def main():
         ejemplos.append({'puesto': codigo, 'solicitud_aprobada': {k: req[k] for k in ('id', 'puesto_nombre', 'area_nombre', 'cantidad', 'fecha_requerida', 'perfil_version')},
                          'request': {'method': 'POST', 'url': API + '/convocatorias', 'body': {'requerimiento_id': req['id']}},
                          'response_201': conv})
+    return c, call, gdh, ejemplos
 
+
+def main():
+    *_, ejemplos = generar()
     ENTREGAS.mkdir(exist_ok=True)
     (ENTREGAS / 'S6_Dandy_Convocatorias_ejemplo.json').write_text(json.dumps({
         'nota': 'Generado con scripts/generar_convocatorias_s6.py. MOF de ejemplo (app/seed.py) hasta recibir los MOF reales.',

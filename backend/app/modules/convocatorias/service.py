@@ -1,30 +1,35 @@
-"""S6-N2: generador de convocatoria a partir del perfil.
+"""S6-N2 y S7-1: convocatoria a partir del perfil, enlaces por canal y pieza gráfica.
 
-Flujo: requerimiento aprobado → borrador (generado) → en_revision → publicada.
+Flujo: requerimiento aprobado → borrador (generado) → en_revision → publicada → cerrada.
 - Solo GDH genera, edita, envía a revisión, devuelve y publica. El gerente solo consulta su unidad.
 - Se genera desde `perfil_snapshot` del requerimiento (RN-ORG-10): reproducible aunque el MOF cambie.
 - Si el MOF cambió después de aprobar, se avisa con `perfil_desactualizado` y publicar exige
   confirmar `perfil_revisado`.
+- No se publica un texto con requisitos discriminatorios (RN-CON-02, `revision_texto`).
+- Los enlaces por canal (?f=) solo existen mientras está publicada (RN-CON-03 y RN-CON-04).
 - Cada cambio queda en la auditoría (entidad 'convocatoria') en la misma transacción.
 """
 from sqlalchemy import select
 
 from app.core.db import utcnow
-from app.core.errors import Conflict, NotFound
+from app.core.errors import BusinessRule, Conflict, NotFound
 from app.core.pagination import paginate
 from app.modules.auth_tenant import audit
-from app.modules.auth_tenant.models import Audit, Tenant
+from app.modules.auth_tenant.configuration import effective
+from app.modules.auth_tenant.models import Audit, BaseConfig, Tenant
 from app.modules.auth_tenant.service import commit
-from app.modules.convocatorias import repository as repo
+from app.modules.convocatorias import enlaces, repository as repo
 from app.modules.convocatorias.generador import Entrada, obtener_generador
 from app.modules.convocatorias.models import Convocatoria
+from app.modules.convocatorias.pieza import Contenido, generar_pieza, leer_marca
+from app.modules.convocatorias.revision_texto import criterios, revisar
 from app.modules.recruitment import repository as req_repo
 from app.modules.recruitment.models import Requerimiento
 from app.modules.recruitment.service import current_profile
 
 FIELDS = ('requerimiento_id', 'unidad_id', 'puesto_id', 'puesto_nombre', 'estado', 'titulo', 'texto_redes',
           'texto_bolsa', 'perfil_version', 'generador', 'generador_version', 'editado', 'comentario_revision',
-          'creado_por', 'publicado_por', 'publicado_en')
+          'creado_por', 'publicado_por', 'publicado_en', 'cerrado_por', 'cerrado_en')
 EDITABLE = ('borrador', 'en_revision')
 
 
@@ -37,20 +42,28 @@ def _estado_perfil(db, req):
     return version, profile != req.perfil_snapshot
 
 
+def _alertas(row):
+    return revisar({f: getattr(row, f) for f in ('titulo', 'texto_redes', 'texto_bolsa')})
+
+
+def _empresa(db, tenant_id):
+    return db.scalar(select(Tenant.nombre).where(Tenant.id == tenant_id))
+
+
 def output(db, row):
     req = _requerimiento(db, row)
     version, desactualizado = _estado_perfil(db, req)
     result = {f: getattr(row, f) for f in FIELDS}
     result.update(id=row.id, tenant_id=row.tenant_id, cantidad=req.cantidad, fecha_requerida=req.fecha_requerida,
                   perfil_actual_version=version, perfil_desactualizado=desactualizado,
+                  alertas_texto=_alertas(row),
                   created_at=row.created_at, updated_at=row.updated_at)
     return result
 
 
 def _generar(db, req):
-    empresa = db.scalar(select(Tenant.nombre).where(Tenant.id == req.tenant_id))
     generador = obtener_generador()
-    resultado = generador.generar(Entrada(empresa=empresa, perfil=req.perfil_snapshot,
+    resultado = generador.generar(Entrada(empresa=_empresa(db, req.tenant_id), perfil=req.perfil_snapshot,
                                           cantidad=req.cantidad, fecha_requerida=req.fecha_requerida))
     return generador, resultado
 
@@ -169,11 +182,50 @@ def publish(db, actor, conv_id, perfil_revisado):
     _, desactualizado = _estado_perfil(db, _requerimiento(db, row))
     if desactualizado and not perfil_revisado:
         raise Conflict('El perfil MOF cambió después de aprobar la solicitud. Revisa el texto y confirma con perfil_revisado=true.')
+    alertas = _alertas(row)
+    if alertas:
+        raise BusinessRule('RN-CON-02: el texto tiene requisitos discriminatorios. Corrígelo antes de publicar.',
+                           [{'campo': a['campo'], 'motivo': f"{a['criterio']}: {a['fragmento']}"} for a in alertas])
     old = _before(row)
     row.estado = 'publicada'
     row.publicado_por = actor.id
     row.publicado_en = utcnow()
     return _save(db, actor, row, old, accion='publicar')
+
+
+def close(db, actor, conv_id):
+    row = get(db, actor, conv_id)
+    _ensure_state(row, ('publicada',))
+    old = _before(row)
+    row.estado = 'cerrada'
+    row.cerrado_por = actor.id
+    row.cerrado_en = utcnow()
+    return _save(db, actor, row, old, accion='cerrar')
+
+
+def links(db, actor, conv_id):
+    row = get(db, actor, conv_id)
+    if row.estado != 'publicada':
+        raise Conflict(f'Solo una convocatoria publicada tiene enlaces. Estado actual: {row.estado}.')
+    return {'convocatoria_id': row.id, 'enlaces': enlaces.enlaces(row.id)}
+
+
+def artwork(db, actor, conv_id, formato):
+    row = get(db, actor, conv_id)
+    if row.estado == 'cerrada':
+        raise Conflict('La convocatoria está cerrada.')
+    req = _requerimiento(db, row)
+    mof = req.perfil_snapshot.get('mof') or {}
+
+    def publicables(clave):
+        # RN-CON-02 también en la imagen: el MOF puede traer requisitos que no se deben publicar.
+        return [str(x).strip() for x in mof.get(clave) or [] if str(x).strip() and not criterios(str(x))]
+
+    marca = effective(db, row.tenant_id, 'marca')['valor'] if db.get(BaseConfig, 'marca') else {}
+    return generar_pieza(Contenido(
+        empresa=_empresa(db, row.tenant_id), puesto=row.puesto_nombre, area=req.area_nombre, vacantes=req.cantidad,
+        requisitos=publicables('requisitos_minimos'), funciones=publicables('funciones_principales'),
+        borrador=row.estado != 'publicada'), leer_marca(marca), formato)
 
 
 def history(db, actor, conv_id, page):

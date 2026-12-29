@@ -7,7 +7,8 @@ from pydantic import BaseModel, StringConstraints, model_validator
 from app.modules.auth_tenant.schemas import Input, UTCDateTime
 from app.modules.convocatorias.generador import MAX_BOLSA, MAX_REDES
 
-Estado = Literal['borrador', 'en_revision', 'publicada']
+Estado = Literal['borrador', 'en_revision', 'publicada', 'cerrada']
+FormatoPieza = Literal['cuadrada', 'historia', 'horizontal']
 Titulo = Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=200)]
 TextoRedes = Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=MAX_REDES)]
 TextoBolsa = Annotated[str, StringConstraints(strip_whitespace=True, min_length=50, max_length=MAX_BOLSA)]
@@ -39,6 +40,23 @@ class Publicar(Input):
     perfil_revisado: bool = False
 
 
+class AlertaTexto(BaseModel):
+    campo: str
+    criterio: str
+    fragmento: str
+
+
+class EnlaceOut(BaseModel):
+    fuente: str
+    nombre: str
+    url: str
+
+
+class EnlacesOut(BaseModel):
+    convocatoria_id: UUID
+    enlaces: list[EnlaceOut]
+
+
 class ConvocatoriaOut(BaseModel):
     id: UUID
     tenant_id: UUID
@@ -62,5 +80,9 @@ class ConvocatoriaOut(BaseModel):
     creado_por: UUID
     publicado_por: UUID | None
     publicado_en: UTCDateTime | None
+    cerrado_por: UUID | None
+    cerrado_en: UTCDateTime | None
+    # RN-CON-02: si no está vacía, no se puede publicar hasta corregir el texto.
+    alertas_texto: list[AlertaTexto]
     created_at: UTCDateTime
     updated_at: UTCDateTime

@@ -1,4 +1,4 @@
-"""S6-N2: convocatorias generadas a partir del perfil congelado de un requerimiento aprobado."""
+"""S6-N2 y S7-1: convocatorias generadas a partir del perfil congelado de un requerimiento aprobado."""
 from datetime import datetime
 from uuid import UUID, uuid4
 
@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, TimestampMixin
 
-ESTADOS = ('borrador', 'en_revision', 'publicada')
+ESTADOS = ('borrador', 'en_revision', 'publicada', 'cerrada')
 
 
 class Convocatoria(TimestampMixin, Base):
@@ -20,9 +20,11 @@ class Convocatoria(TimestampMixin, Base):
         ForeignKeyConstraint(['tenant_id', 'unidad_id'], ['org_areas.tenant_id', 'org_areas.id'], name='fk_conv_unidad'),
         ForeignKeyConstraint(['tenant_id', 'creado_por'], ['users.tenant_id', 'users.id'], name='fk_conv_creador'),
         ForeignKeyConstraint(['tenant_id', 'publicado_por'], ['users.tenant_id', 'users.id'], name='fk_conv_publicador'),
-        CheckConstraint("estado IN ('borrador','en_revision','publicada')", name='ck_conv_estado'),
+        ForeignKeyConstraint(['tenant_id', 'cerrado_por'], ['users.tenant_id', 'users.id'], name='fk_conv_cierre'),
+        CheckConstraint("estado IN ('borrador','en_revision','publicada','cerrada')", name='ck_conv_estado'),
         CheckConstraint('perfil_version >= 1', name='ck_conv_version'),
-        CheckConstraint("estado != 'publicada' OR (publicado_por IS NOT NULL AND publicado_en IS NOT NULL)", name='ck_conv_publicada'),
+        CheckConstraint("estado NOT IN ('publicada','cerrada') OR (publicado_por IS NOT NULL AND publicado_en IS NOT NULL)", name='ck_conv_publicada'),
+        CheckConstraint("estado != 'cerrada' OR (cerrado_por IS NOT NULL AND cerrado_en IS NOT NULL)", name='ck_conv_cerrada'),
         Index('ix_conv_tenant_estado', 'tenant_id', 'estado'),
     )
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -46,3 +48,5 @@ class Convocatoria(TimestampMixin, Base):
     creado_por: Mapped[UUID] = mapped_column(Uuid)
     publicado_por: Mapped[UUID | None] = mapped_column(Uuid)
     publicado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cerrado_por: Mapped[UUID | None] = mapped_column(Uuid)
+    cerrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
