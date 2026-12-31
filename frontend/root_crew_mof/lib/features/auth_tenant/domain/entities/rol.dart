@@ -28,6 +28,7 @@ enum Modulo {
   auditoria,
   solicitudes,
   convocatorias,
+  indicadores,
   postulacion,
 }
 
@@ -47,6 +48,7 @@ class Permisos {
       Modulo.organigrama,
       Modulo.importacion,
       Modulo.auditoria,
+      Modulo.indicadores,
     },
     Rol.gerenteUnidad: {
       Modulo.puestos,
@@ -61,6 +63,7 @@ class Permisos {
       Modulo.importacion,
       Modulo.solicitudes,
       Modulo.convocatorias,
+      Modulo.indicadores,
     },
     Rol.postulante: {Modulo.postulacion},
   };

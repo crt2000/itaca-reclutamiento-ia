@@ -9,6 +9,7 @@ import '../auth_tenant/domain/repositories/auth_tenant_repositories.dart';
 import '../auth_tenant/presentation/pages/empresas_page.dart';
 import '../auth_tenant/presentation/pages/usuarios_page.dart';
 import '../convocatorias/presentation/convocatorias_page.dart';
+import '../indicadores/presentation/indicadores_page.dart';
 import '../org_chart/domain/entities/area.dart';
 import '../org_chart/presentation/pages/puestos_page.dart';
 import '../org_chart/presentation/permisos_puestos.dart';
@@ -151,6 +152,28 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
           // GDH edita y publica; el gerente solo consulta las de su unidad.
           puedeGestionar: rol == Rol.analistaGdh,
           modoEjemplo: modoEjemplo || s.convocatoriasDeEjemplo,
+        );
+      },
+    ),
+    Destino(
+      modulo: Modulo.indicadores,
+      etiqueta: 'Indicadores',
+      icono: Icons.bar_chart_outlined,
+      iconoActivo: Icons.bar_chart,
+      construir: (_) {
+        final indicadores = s.indicadores;
+        if (indicadores == null) {
+          return PaginaPendiente(
+            titulo: 'Indicadores',
+            icono: Icons.bar_chart_outlined,
+            mensaje: 'Aquí se mostrarán los indicadores por convocatoria y por fuente.',
+            modoEjemplo: modoEjemplo,
+          );
+        }
+        return IndicadoresPage(
+          repositorio: indicadores,
+          modoEjemplo: modoEjemplo || s.indicadoresDeEjemplo,
+          soloUnidad: rol == Rol.gerenteUnidad,
         );
       },
     ),
