@@ -79,4 +79,7 @@ class Rutas {
   static String enviarRevisionConvocatoria(String id) => '${convocatoria(id)}/enviar-revision';
   static String devolverConvocatoria(String id) => '${convocatoria(id)}/devolver';
   static String publicarConvocatoria(String id) => '${convocatoria(id)}/publicar';
+
+  // reclutamiento · indicadores del proceso (Dandy, S9-2)
+  static const indicadores = '$base/indicadores';
 }

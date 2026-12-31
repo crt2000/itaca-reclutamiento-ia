@@ -12,6 +12,9 @@ import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dar
 import '../features/convocatorias/data/convocatorias_repository_api.dart';
 import '../features/convocatorias/data/convocatorias_repository_memoria.dart';
 import '../features/convocatorias/domain/convocatorias_repository.dart';
+import '../features/indicadores/data/indicadores_repository_api.dart';
+import '../features/indicadores/data/indicadores_repository_memoria.dart';
+import '../features/indicadores/domain/indicadores_repository.dart';
 import '../features/org_chart/data/api/org_api_desde_cliente.dart';
 import '../features/org_chart/data/mock/org_mock_api.dart';
 import '../features/org_chart/data/repositories/org_chart_repository_impl.dart';
@@ -39,6 +42,7 @@ class Entorno {
     Future<String> Function(String ruta)? cargarTexto,
     this.solicitudesDeEjemplo = true,
     this.convocatoriasDeEjemplo = true,
+    this.indicadoresDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -56,6 +60,8 @@ class Entorno {
   ///                        true hasta que exista la API de Diego (S6-N1).
   ///   USE_MOCK_CONVOCATORIAS convocatorias de ejemplo (S7-5). Por defecto true
   ///                        hasta que la API de Dandy (S6-N2) esté en develop.
+  ///   USE_MOCK_INDICADORES indicadores de ejemplo (S9-5). Por defecto true
+  ///                        hasta que la API de Dandy (S9-2) esté en develop.
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
@@ -63,10 +69,13 @@ class Entorno {
     const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     const convocatoriasDeEjemplo =
         bool.fromEnvironment('USE_MOCK_CONVOCATORIAS', defaultValue: true);
+    const indicadoresDeEjemplo =
+        bool.fromEnvironment('USE_MOCK_INDICADORES', defaultValue: true);
     return Entorno(
       config: config,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
+      indicadoresDeEjemplo: indicadoresDeEjemplo,
       servidor: config.usarMock
           ? MockServidor(
               duracionToken: const Duration(seconds: token),
@@ -93,8 +102,14 @@ class Entorno {
   /// Convocatorias en memoria (no la API de Dandy).
   final bool convocatoriasDeEjemplo;
 
+  /// Indicadores en memoria (hasta que S9-2 esté en develop).
+  final bool indicadoresDeEjemplo;
+
   /// Convocatorias de ejemplo por empresa: se conservan entre inicios de sesión.
   final Map<String, ConvocatoriasRepository> _convocatoriasEjemplo = {};
+
+  /// Indicadores de ejemplo por empresa.
+  final Map<String, IndicadoresRepository> _indicadoresEjemplo = {};
 
   /// Solicitudes de ejemplo por usuario: se conservan entre inicios de sesión.
   final Map<String, SolicitudesRepository> _solicitudesEjemplo = {};
@@ -170,6 +185,29 @@ class Entorno {
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatorias: _convocatorias(sesion, token: token, alNoAutorizado: alNoAutorizado),
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
+      indicadores: _indicadores(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      indicadoresDeEjemplo: indicadoresDeEjemplo,
+    );
+  }
+
+  /// S9-5: indicadores del proceso (API de Dandy S9-2 o datos de ejemplo).
+  IndicadoresRepository _indicadores(
+    Sesion sesion, {
+    required String? Function() token,
+    required void Function() alNoAutorizado,
+  }) {
+    if (indicadoresDeEjemplo) {
+      return _indicadoresEjemplo.putIfAbsent(
+        sesion.tenantId,
+        IndicadoresRepositoryMemoria.new,
+      );
+    }
+    return IndicadoresRepositoryApi(
+      HttpCliente(
+        baseUrl: config.apiBaseUrl,
+        token: token,
+        alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+      ),
     );
   }
 
@@ -311,6 +349,8 @@ class ServiciosSesion {
     this.solicitudesDeEjemplo = false,
     this.convocatorias,
     this.convocatoriasDeEjemplo = false,
+    this.indicadores,
+    this.indicadoresDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -339,4 +379,10 @@ class ServiciosSesion {
 
   /// Las convocatorias usan datos de ejemplo (no la API de Dandy).
   final bool convocatoriasDeEjemplo;
+
+  /// Tablero de indicadores (S9-5). null = muestra pantalla pendiente.
+  final IndicadoresRepository? indicadores;
+
+  /// Los indicadores usan datos de ejemplo (no la API S9-2).
+  final bool indicadoresDeEjemplo;
 }

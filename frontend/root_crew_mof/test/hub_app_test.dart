@@ -71,7 +71,14 @@ void main() {
   group('cada rol ve solo lo que le corresponde', () {
     const esperado = {
       'superadmin@itaca.test': ['Empresas'],
-      'admin@grupoitaca.test': ['Puestos', 'Organigrama', 'Importar', 'Historial', 'Usuarios'],
+      'admin@grupoitaca.test': [
+        'Puestos',
+        'Organigrama',
+        'Importar',
+        'Historial',
+        'Usuarios',
+        'Indicadores',
+      ],
       'gerente@grupoitaca.test': [
         'Puestos',
         'Organigrama',
@@ -85,6 +92,7 @@ void main() {
         'Importar',
         'Solicitudes',
         'Convocatorias',
+        'Indicadores',
       ],
       'postulante@grupoitaca.test': ['Mi postulación'],
     };
