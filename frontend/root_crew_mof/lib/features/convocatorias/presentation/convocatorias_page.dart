@@ -18,9 +18,13 @@ class ConvocatoriasPage extends StatefulWidget {
     required this.repositorio,
     required this.puedeGestionar,
     this.modoEjemplo = false,
+    this.alVerPostulantes,
   });
 
   final ConvocatoriasRepository repositorio;
+
+  /// S8-4 (Dayana): abre los postulantes de una convocatoria publicada. null = sin botón.
+  final void Function(BuildContext context, Convocatoria convocatoria)? alVerPostulantes;
 
   /// true para GDH (puede editar y publicar). false: solo lectura.
   final bool puedeGestionar;
@@ -103,6 +107,7 @@ class _ConvocatoriasPageState extends State<ConvocatoriasPage> {
           puedeGestionar: widget.puedeGestionar,
           alCambiar: _reemplazar,
           modoEjemplo: widget.modoEjemplo,
+          alVerPostulantes: widget.alVerPostulantes,
         ),
       ),
     );

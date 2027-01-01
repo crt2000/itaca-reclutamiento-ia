@@ -256,3 +256,20 @@ Enlace directo para redes (S7-1): `/?convocatoria=<id>&f=linkedin` abre la convo
 
 Datos de ejemplo por defecto (`USE_MOCK_POSTULACION=true`) hasta que exista la API pública S7-2.
 Contrato propuesto para Diego: [`docs/postulacion/CONTRATO_API_POSTULACION.md`](../../docs/postulacion/CONTRATO_API_POSTULACION.md).
+
+## Detalle del candidato (S8-4 · Dayana)
+
+Solo **Analista GDH**: Convocatorias → una **publicada** → **Ver postulantes** → un candidato.
+
+- **Puntaje 0–100** y su **desglose por requisito**: los mínimos marcan "cumple / no cumple" y los
+  deseables suman según su peso; cada uno con su explicación y la evidencia del CV.
+- **Alertas**: texto oculto en el CV que se ignoró y mínimos no cumplidos. La IA no descarta a nadie:
+  la decisión "pasa / no pasa" es de GDH (bandeja S8-3, Isabel).
+- **CV** convertido a datos (experiencia, formación, conocimientos) y botón para descargar el archivo original.
+- **Respuestas** a las preguntas del puesto y **datos de contacto**.
+
+La lista "Postulantes" es mínima (solo para llegar al detalle): la bandeja completa con filtros y
+decisión es S8-3 y puede abrir `CandidatoDetallePage(repositorio: ..., candidatoId: ..., archivos: ...)`.
+
+Datos de ejemplo por defecto (`USE_MOCK_CANDIDATOS=true`). Contrato propuesto:
+[`docs/candidatos/CONTRATO_API_CANDIDATOS.md`](../../docs/candidatos/CONTRATO_API_CANDIDATOS.md).
