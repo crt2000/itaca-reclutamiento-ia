@@ -79,10 +79,18 @@ class SeguimientoEnMemoria implements SeguimientoRepository {
   /// Ignora espacios y mayúsculas: el postulante lo copia de un correo.
   static String normalizar(String codigo) => codigo.trim().toUpperCase();
 
+  /// Postulaciones hechas en el portal durante esta sesión de la app (S7-3, Dayana).
+  final Map<String, SeguimientoPostulacion> _nuevas = {};
+
+  /// S7-3: el portal registra aquí cada postulación nueva (etapa "Recibida").
+  void registrar(SeguimientoPostulacion postulacion) =>
+      _nuevas[normalizar(postulacion.codigo)] = postulacion;
+
   @override
   Future<SeguimientoPostulacion> consultar(String codigo) async {
     await Future<void>.delayed(demora);
-    final encontrado = _datos[normalizar(codigo)];
+    final clave = normalizar(codigo);
+    final encontrado = _nuevas[clave] ?? _datos[clave];
     if (encontrado == null) throw const SeguimientoNoEncontrado();
     return encontrado;
   }

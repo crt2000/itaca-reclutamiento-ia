@@ -5,6 +5,8 @@ import '../features/auth_tenant/domain/entities/rol.dart';
 import '../features/auth_tenant/domain/entities/sesion.dart';
 import '../features/auth_tenant/presentation/pages/login_page.dart';
 import '../features/auth_tenant/presentation/sesion_controller.dart';
+import '../features/postulacion/presentation/oferta_page.dart';
+import '../features/postulacion/presentation/ofertas_page.dart';
 import '../features/seguimiento/data/seguimiento_repository.dart';
 import '../features/seguimiento/presentation/seguimiento_page.dart';
 import '../features/shell/app_shell.dart';
@@ -34,6 +36,26 @@ class _HubItacaAppState extends State<HubItacaApp> {
   void initState() {
     super.initState();
     _sesion.addListener(_alCambiarSesion);
+    _abrirEnlacePublico(Uri.base.queryParameters);
+  }
+
+  /// S7-1/S7-3: el enlace público de una convocatoria (?convocatoria=ID&f=linkedin)
+  /// abre directo su detalle para postular, sin pasar por el login.
+  void _abrirEnlacePublico(Map<String, String> parametros) {
+    final id = parametros['convocatoria'];
+    if (id == null || id.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navegador.currentState?.push(MaterialPageRoute<void>(
+        builder: (_) => OfertaPage(
+          repositorio: widget.entorno.postulacion,
+          archivos: widget.entorno.archivos,
+          ofertaId: id,
+          fuente: parametros['f'],
+          alSeguirPostulacion: _abrirSeguimiento,
+          modoEjemplo: widget.entorno.postulacionDeEjemplo,
+        ),
+      ));
+    });
   }
 
   @override
@@ -63,12 +85,25 @@ class _HubItacaAppState extends State<HubItacaApp> {
     });
   }
 
-  void _abrirSeguimiento() {
+  void _abrirSeguimiento([String? codigo]) {
     _navegador.currentState?.push(MaterialPageRoute<void>(
       builder: (_) => SeguimientoPage(
         repositorio: widget.entorno.seguimiento,
         modoEjemplo: true,
         codigosDeEjemplo: SeguimientoEnMemoria.codigosDeEjemplo,
+        codigoInicial: codigo,
+      ),
+    ));
+  }
+
+  /// S7-3: portal público de convocatorias.
+  void _abrirOfertas() {
+    _navegador.currentState?.push(MaterialPageRoute<void>(
+      builder: (_) => OfertasPage(
+        repositorio: widget.entorno.postulacion,
+        archivos: widget.entorno.archivos,
+        alSeguirPostulacion: _abrirSeguimiento,
+        modoEjemplo: widget.entorno.postulacionDeEjemplo,
       ),
     ));
   }
@@ -118,6 +153,7 @@ class _HubItacaAppState extends State<HubItacaApp> {
                 usuariosDemo: demo.data?.$1 ?? const [],
                 passwordDemo: demo.data?.$2,
                 alSeguirPostulacion: _abrirSeguimiento,
+                alVerOfertas: _abrirOfertas,
               ),
             ),
     );

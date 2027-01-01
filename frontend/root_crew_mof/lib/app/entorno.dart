@@ -23,7 +23,11 @@ import '../features/organigrama/data/organigrama_remoto.dart';
 import '../features/recruitment/data/solicitudes_repository_api.dart';
 import '../features/recruitment/data/solicitudes_repository_memoria.dart';
 import '../features/recruitment/domain/solicitudes_repository.dart';
+import '../features/postulacion/data/postulacion_api.dart';
+import '../features/postulacion/data/postulacion_en_memoria.dart';
+import '../features/postulacion/domain/postulacion_repository.dart';
 import '../features/seguimiento/data/seguimiento_repository.dart';
+import '../features/seguimiento/domain/seguimiento.dart';
 import '../features/solicitudes/data/solicitudes_repository.dart' as bandejaGdh;
 import '../mock_backend/mock_servidor.dart';
 import '../mock_backend/org_chart_auditado.dart';
@@ -39,6 +43,7 @@ class Entorno {
     Future<String> Function(String ruta)? cargarTexto,
     this.solicitudesDeEjemplo = true,
     this.convocatoriasDeEjemplo = true,
+    this.postulacionDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
 
@@ -56,6 +61,8 @@ class Entorno {
   ///                        true hasta que exista la API de Diego (S6-N1).
   ///   USE_MOCK_CONVOCATORIAS convocatorias de ejemplo (S7-5). Por defecto true
   ///                        hasta que la API de Dandy (S6-N2) esté en develop.
+  ///   USE_MOCK_POSTULACION portal público del postulante de ejemplo (S7-3). Por
+  ///                        defecto true hasta que exista la API pública (S7-2).
   factory Entorno.desdeEntorno() {
     final config = AppConfig.desdeEntorno();
     const token = int.fromEnvironment('MOCK_TOKEN_SEGUNDOS', defaultValue: 900);
@@ -63,8 +70,11 @@ class Entorno {
     const solicitudesDeEjemplo = bool.fromEnvironment('USE_MOCK_SOLICITUDES', defaultValue: true);
     const convocatoriasDeEjemplo =
         bool.fromEnvironment('USE_MOCK_CONVOCATORIAS', defaultValue: true);
+    const postulacionDeEjemplo =
+        bool.fromEnvironment('USE_MOCK_POSTULACION', defaultValue: true);
     return Entorno(
       config: config,
+      postulacionDeEjemplo: postulacionDeEjemplo,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
       servidor: config.usarMock
@@ -93,6 +103,9 @@ class Entorno {
   /// Convocatorias en memoria (no la API de Dandy).
   final bool convocatoriasDeEjemplo;
 
+  /// Portal del postulante en memoria (no la API pública S7-2).
+  final bool postulacionDeEjemplo;
+
   /// Convocatorias de ejemplo por empresa: se conservan entre inicios de sesión.
   final Map<String, ConvocatoriasRepository> _convocatoriasEjemplo = {};
 
@@ -119,7 +132,22 @@ class Entorno {
 
   /// Seguimiento público de la postulación (sin sesión). Datos de ejemplo hasta
   /// que exista la API pública de postulación (S7-2).
-  late final SeguimientoRepository seguimiento = SeguimientoEnMemoria();
+  late final SeguimientoEnMemoria _seguimientoEjemplo = SeguimientoEnMemoria();
+  late final SeguimientoRepository seguimiento = _seguimientoEjemplo;
+
+  /// S7-3: portal público del postulante (sin sesión). Con datos de ejemplo,
+  /// cada postulación queda en el seguimiento de Edu con etapa "Recibida".
+  late final PostulacionRepository postulacion = postulacionDeEjemplo
+      ? PostulacionEnMemoria(
+          alRegistrar: (c) => _seguimientoEjemplo.registrar(SeguimientoPostulacion(
+            codigo: c.codigo,
+            puesto: c.puesto,
+            empresa: c.empresa,
+            etapa: EtapaPostulacion.recibida,
+            fechas: {EtapaPostulacion.recibida: c.recibidaEn},
+          )),
+        )
+      : PostulacionApi.desdeUrl(config.apiBaseUrl);
 
   late final AuthRepository auth =
       AuthRepositoryImpl(_cliente(ejemplo: accesoDeEjemplo));
