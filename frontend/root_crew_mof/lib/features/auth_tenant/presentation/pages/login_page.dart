@@ -24,12 +24,16 @@ class LoginPage extends StatefulWidget {
     this.usuariosDemo = const [],
     this.passwordDemo,
     this.alSeguirPostulacion,
+    this.alVerOfertas,
   });
 
   final SesionController sesion;
 
   /// Abre la consulta pública de una postulación (sin iniciar sesión).
   final VoidCallback? alSeguirPostulacion;
+
+  /// S7-3: abre el portal público de convocatorias (sin iniciar sesión).
+  final VoidCallback? alVerOfertas;
 
   /// Atajos para la demo (vacío con la API real).
   final List<UsuarioDemo> usuariosDemo;
@@ -204,6 +208,12 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: _enviando ? null : _abrirActivacion,
                                 child: const Text('¿Te invitaron? Activa tu cuenta'),
                               ),
+                              if (widget.alVerOfertas != null)
+                                TextButton.icon(
+                                  onPressed: _enviando ? null : widget.alVerOfertas,
+                                  icon: const Icon(Icons.work_outline),
+                                  label: const Text('¿Buscas empleo? Mira las convocatorias y postula'),
+                                ),
                               if (widget.alSeguirPostulacion != null)
                                 TextButton(
                                   onPressed: _enviando ? null : widget.alSeguirPostulacion,
