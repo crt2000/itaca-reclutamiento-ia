@@ -4,6 +4,7 @@ import '../../../core/files/servicio_archivos.dart';
 import '../../../core/utils/formato.dart';
 import '../../../core/widgets/chip_modo_ejemplo.dart';
 import '../../org_chart/presentation/widgets/comunes.dart';
+import '../../informes/domain/informes_repository.dart';
 import '../domain/candidato.dart';
 import '../domain/candidatos_repository.dart';
 import 'candidato_detalle_page.dart';
@@ -23,6 +24,7 @@ class CandidatosConvocatoriaPage extends StatefulWidget {
     required this.puesto,
     required this.archivos,
     this.modoEjemplo = false,
+    this.informes,
   });
 
   final CandidatosRepository repositorio;
@@ -30,6 +32,9 @@ class CandidatosConvocatoriaPage extends StatefulWidget {
   final String puesto;
   final ServicioArchivos archivos;
   final bool modoEjemplo;
+
+  /// S9-4: informe por candidato (botón en el detalle).
+  final InformesRepository? informes;
 
   @override
   State<CandidatosConvocatoriaPage> createState() => _CandidatosConvocatoriaPageState();
@@ -45,6 +50,7 @@ class _CandidatosConvocatoriaPageState extends State<CandidatosConvocatoriaPage>
         candidatoId: c.id,
         archivos: widget.archivos,
         modoEjemplo: widget.modoEjemplo,
+        informes: widget.informes,
       ),
     ));
   }

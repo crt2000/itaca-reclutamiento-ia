@@ -12,6 +12,9 @@ import '../features/auth_tenant/domain/repositories/auth_tenant_repositories.dar
 import '../features/candidatos/data/candidatos_api.dart';
 import '../features/candidatos/data/candidatos_en_memoria.dart';
 import '../features/candidatos/domain/candidatos_repository.dart';
+import '../features/informes/data/informes_api.dart';
+import '../features/informes/data/informes_en_memoria.dart';
+import '../features/informes/domain/informes_repository.dart';
 import '../features/convocatorias/data/convocatorias_repository_api.dart';
 import '../features/convocatorias/data/convocatorias_repository_memoria.dart';
 import '../features/convocatorias/domain/convocatorias_repository.dart';
@@ -47,6 +50,7 @@ class Entorno {
     this.solicitudesDeEjemplo = true,
     this.convocatoriasDeEjemplo = true,
     this.candidatosDeEjemplo = true,
+    this.informesDeEjemplo = true,
     this.postulacionDeEjemplo = true,
   })  : accesoDeEjemplo = (accesoDeEjemplo ?? config.usarMock) && servidor != null,
         _cargarTexto = cargarTexto ?? rootBundle.loadString;
@@ -67,6 +71,8 @@ class Entorno {
   ///                        hasta que la API de Dandy (S6-N2) esté en develop.
   ///   USE_MOCK_CANDIDATOS  candidatos y puntajes de ejemplo (S8-4). Por defecto
   ///                        true hasta que existan las APIs S7-2, S8-1 y S8-2.
+  ///   USE_MOCK_INFORMES    informe por candidato armado en la app (S9-4). Por
+  ///                        defecto true hasta que exista la API de S9-1.
   ///   USE_MOCK_POSTULACION portal público del postulante de ejemplo (S7-3). Por
   ///                        defecto true hasta que exista la API pública (S7-2).
   factory Entorno.desdeEntorno() {
@@ -77,11 +83,13 @@ class Entorno {
     const convocatoriasDeEjemplo =
         bool.fromEnvironment('USE_MOCK_CONVOCATORIAS', defaultValue: true);
     const candidatosDeEjemplo = bool.fromEnvironment('USE_MOCK_CANDIDATOS', defaultValue: true);
+    const informesDeEjemplo = bool.fromEnvironment('USE_MOCK_INFORMES', defaultValue: true);
     const postulacionDeEjemplo =
         bool.fromEnvironment('USE_MOCK_POSTULACION', defaultValue: true);
     return Entorno(
       config: config,
       candidatosDeEjemplo: candidatosDeEjemplo,
+      informesDeEjemplo: informesDeEjemplo,
       postulacionDeEjemplo: postulacionDeEjemplo,
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
@@ -114,8 +122,12 @@ class Entorno {
   /// Candidatos y puntajes en memoria (S8-4).
   final bool candidatosDeEjemplo;
 
+  /// Informe por candidato armado en la app con los candidatos de la sesión (S9-4).
+  final bool informesDeEjemplo;
+
   /// Candidatos de ejemplo por empresa: se conservan entre inicios de sesión.
   final Map<String, CandidatosRepository> _candidatosEjemplo = {};
+
   /// Portal del postulante en memoria (no la API pública S7-2).
   final bool postulacionDeEjemplo;
 
@@ -180,6 +192,7 @@ class Entorno {
     final acceso = api(ejemplo: accesoDeEjemplo);
     final orgChart =
         _orgChart(sesion, token: token, alNoAutorizado: alNoAutorizado);
+    final candidatos = _candidatos(sesion, token: token, alNoAutorizado: alNoAutorizado);
     return ServiciosSesion(
       empresas: EmpresasRepositoryImpl(acceso),
       usuarios: UsuariosRepositoryImpl(acceso),
@@ -211,8 +224,18 @@ class Entorno {
       solicitudesDeEjemplo: solicitudesDeEjemplo,
       convocatorias: _convocatorias(sesion, token: token, alNoAutorizado: alNoAutorizado),
       convocatoriasDeEjemplo: convocatoriasDeEjemplo,
-      candidatos: _candidatos(sesion, token: token, alNoAutorizado: alNoAutorizado),
+      candidatos: candidatos,
       candidatosDeEjemplo: candidatosDeEjemplo,
+      informes: informesDeEjemplo
+          ? InformesEnMemoria(candidatos)
+          : InformesApi(
+              HttpCliente(
+                baseUrl: config.apiBaseUrl,
+                token: token,
+                alNoAutorizado: accesoDeEjemplo ? null : alNoAutorizado,
+              ),
+            ),
+      informesDeEjemplo: informesDeEjemplo,
     );
   }
 
@@ -374,6 +397,8 @@ class ServiciosSesion {
     this.convocatoriasDeEjemplo = false,
     this.candidatos,
     this.candidatosDeEjemplo = false,
+    this.informes,
+    this.informesDeEjemplo = false,
   });
 
   final EmpresasRepository empresas;
@@ -408,4 +433,10 @@ class ServiciosSesion {
 
   /// Los candidatos usan datos de ejemplo.
   final bool candidatosDeEjemplo;
+
+  /// Informe por candidato (S9-4). null = sin botón "Ver informe".
+  final InformesRepository? informes;
+
+  /// El informe se arma en la app con datos de ejemplo (no la API de S9-1).
+  final bool informesDeEjemplo;
 }
