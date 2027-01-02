@@ -204,6 +204,42 @@ void main() {
     expect(find.text('3. Carga confirmada'), findsOneWidget);
   });
 
+  testWidgets('al volver al historial se ven los cambios hechos en otra sección', (tester) async {
+    tamano(tester, escritorio);
+    final archivos = ArchivosFalsos(
+      elegido: ArchivoElegido(nombre: 'organigrama.xlsx', bytes: Uint8List.fromList([1])),
+    );
+    await abrirYEntrar(tester, 'admin@grupoitaca.test', archivos: archivos);
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+    final antes = find.textContaining('Mostrando ').evaluate().single.widget as Text;
+
+    // Importar un archivo correcto registra un cambio nuevo en la auditoría.
+    await tester.tap(find.text('Importar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elegir archivo'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Confirmar carga'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar carga'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar carga').last);
+    await tester.pumpAndSettle();
+    expect(find.text('3. Carga confirmada'), findsOneWidget);
+
+    // Antes el historial seguía mostrando la lista vieja hasta cerrar sesión.
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+    final despues = find.textContaining('Mostrando ').evaluate().single.widget as Text;
+    expect(despues.data, isNot(antes.data));
+    expect(find.text('organigrama.xlsx'), findsWidgets);
+
+    // La importación no se reinicia al cambiar de sección: conserva su estado.
+    await tester.tap(find.text('Importar'));
+    await tester.pumpAndSettle();
+    expect(find.text('3. Carga confirmada'), findsOneWidget);
+  });
+
   testWidgets('historial: el gerente ve los cambios de su empresa', (tester) async {
     tamano(tester, escritorio);
     await abrirYEntrar(tester, 'gerente@grupoitaca.test');
