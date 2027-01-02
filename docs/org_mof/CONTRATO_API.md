@@ -19,7 +19,7 @@ Todos los ejemplos de este documento son **respuestas reales** del backend (gene
 | Formulario crear/editar puesto | Dayana | `GET /areas` (combo área), `GET /puestos?q=` (combo "reporta a"), `GET /procesos` (MAPRO), `POST /puestos`, `PATCH /puestos/{id}` |
 | Listado de puestos por unidad | Dayana | `GET /areas?solo_raiz=true` (unidades), `GET /puestos?area_id=&incluir_subareas=true&q=` |
 | Detalle del puesto | Dayana | `GET /puestos/{id}` |
-| Importación / exportación | Isabel | `GET /importacion/plantilla`, `POST /importacion/vista-previa`, `POST /importacion/{lote_id}/confirmar`, `GET /exportacion?formato=xlsx\|csv` |
+| Importación / exportación | Isabel | `GET /importacion/plantilla?formato=xlsx\|csv\|docx`, `POST /importacion/vista-previa` (Excel, CSV o Word), `POST /importacion/{lote_id}/confirmar`, `GET /exportacion?formato=xlsx\|csv` |
 | Organigrama interactivo | Edu | `GET /organigrama`, y para editar: `POST/PATCH/DELETE /areas` y `/puestos` |
 
 
@@ -1033,3 +1033,63 @@ Response:
 ## 7. Columnas de la plantilla de importación
 
 Ver la hoja **Instrucciones** de `entregas/S5_Dandy_Plantilla.xlsx`. Resumen: una fila = un puesto; `codigo_puesto` es la clave (si existe se actualiza); `reporta_a` usa el `codigo_puesto` del jefe; las listas del MOF se separan con `;`; una fila con `area` pero sin puesto solo crea el área. La exportación usa las mismas columnas, así que un archivo exportado se puede volver a importar.
+
+## 8. Importar un perfil de puesto desde Word (S6-A6)
+
+Se usan **los mismos endpoints** de la sección 5. Solo cambia el archivo: un `.docx` con **un perfil de puesto** (un puesto por documento).
+El documento se convierte en una fila de la plantilla y pasa por la misma validación, vista previa y confirmación "todo o nada".
+
+| Paso | Endpoint |
+|---|---|
+| Descargar la plantilla Word | `GET /api/v1/org/importacion/plantilla?formato=docx` → `plantilla_perfil_puesto.docx` |
+| Subir el Word | `POST /api/v1/org/importacion/vista-previa` (multipart, campo `archivo`) → **201** lote con `formato: "docx"` |
+| Confirmar | `POST /api/v1/org/importacion/{lote_id}/confirmar` → **200**, o **422** si hay errores (no se guarda nada) |
+
+### Qué se lee del documento
+
+- **Datos generales** en una tabla "Etiqueta | valor" o en párrafos "Etiqueta: valor":
+  `Código del puesto`, `Puesto` (o Cargo, Denominación), `Área`, `Área superior` (o Unidad de negocio, Gerencia), `Tipo de área`, `Reporta a` (o Jefe inmediato), `Estado`.
+- **Secciones**: un título reconocido abre la sección y las viñetas o párrafos siguientes son sus elementos.
+  `Misión del puesto` (u Objetivo, Propósito), `Funciones principales`, `Responsabilidades`, `Competencias blandas`, `Requisitos mínimos`, `Requisitos deseables`, `Procesos MAPRO`.
+  Se aceptan títulos numerados ("2. FUNCIONES"), en mayúsculas o sin tildes, y tablas "N° | Requisito" dentro de una sección.
+- Lo que no se reconoce se ignora y se informa en `resumen.documento`.
+
+### Ayudas para no perder datos
+
+- **Sin código**: si existe **un** puesto con el mismo nombre, se actualiza ese puesto (aviso en `resumen.documento.avisos`). Un puesto nuevo necesita `Código del puesto`.
+- **Puesto existente**: si el Word no trae área, jefe o estado, se conservan los actuales (en Excel, `reporta_a` vacío quita el jefe).
+- **Reporta a** acepta el código o el **nombre** del jefe (si el nombre es único).
+- `;` dentro de un elemento se cambia por `,` (es el separador de listas de la plantilla).
+
+### Respuesta de la vista previa (extracto)
+
+```json
+{
+  "formato": "docx",
+  "estado": "vista_previa",
+  "errores": [],
+  "filas": [{"fila": 1, "accion": "actualizar", "valido": true,
+             "datos": {"codigo_puesto": "MKT-002", "puesto": "Diseñador Gráfico", "area": "Diseño", "reporta_a": "MKT-001",
+                       "funciones_principales": "Diseñar piezas para redes\nAdaptar piezas a cada formato", "...": "..."}}],
+  "resumen": {
+    "total_filas": 1, "puestos_a_crear": 0, "puestos_a_actualizar": 1, "...": "...",
+    "documento": {
+      "secciones_detectadas": ["funciones_principales"],
+      "parrafos_ignorados": 0,
+      "ejemplos_ignorados": [],
+      "avisos": ["Sin código en el documento: se actualizará el puesto existente MKT-002"]
+    }
+  }
+}
+```
+
+**Frontend:** mostrar `resumen.documento.avisos` y `secciones_detectadas` en la vista previa, para que GDH vea qué se entendió del Word antes de confirmar. Los errores usan `fila: 1` (el documento) y la `columna` del campo.
+
+### Errores del archivo (422)
+
+| Caso | Mensaje |
+|---|---|
+| `.doc` antiguo | "Formato .doc no soportado: guarde el documento como .docx" |
+| No es un `.docx` válido | "El archivo no es un Word .docx válido..." |
+| Zip que crece demasiado al descomprimir (> 50 MB) | "El documento es demasiado grande al descomprimirlo" |
+| Documento sin datos reconocibles | "No se encontraron datos del puesto. Use la plantilla Word..." |

@@ -1,4 +1,4 @@
-"""Importación masiva y exportación del organigrama (Excel/CSV).
+"""Importación masiva y exportación del organigrama (Excel/CSV; perfil de puesto en Word en import_word.py).
 
 Flujo de importación:
 1. `vista_previa`: se lee el archivo, se valida fila por fila contra la base y
@@ -36,6 +36,7 @@ from app.modules.org_mof.models import (
     PuestoMOF,
     PuestoProceso,
 )
+from app.modules.org_mof import import_word
 from app.modules.org_mof.service import crea_ciclo
 
 # (columna, obligatoria, descripción para la hoja de instrucciones)
@@ -135,7 +136,9 @@ def leer_archivo(nombre: str, contenido: bytes) -> tuple[str, list[dict]]:
         tabla = list(csv.reader(io.StringIO(texto), delimiter=separador))
         return "csv", _filas_desde_tabla(tabla)
 
-    raise BusinessRule("Formato no soportado: use .xlsx o .csv")
+    if extension == "doc":
+        raise BusinessRule("Formato .doc no soportado: guarde el documento como .docx")
+    raise BusinessRule("Formato no soportado: use .xlsx, .csv o .docx (un perfil de puesto por documento)")
 
 
 # ================================================================== Validación
@@ -429,7 +432,14 @@ def _lote_a_dict(lote: LoteImportacion) -> dict:
 def crear_vista_previa(
     db: Session, tenant_id: uuid.UUID, nombre: str, contenido: bytes, usuario: str | None = None
 ) -> dict:
-    formato, filas = leer_archivo(nombre, contenido)
+    documento = None
+    if nombre.lower().endswith(".docx"):
+        # S6-A6: el Word se convierte en una fila de la plantilla y sigue el mismo flujo que Excel/CSV.
+        filas, documento = import_word.leer_docx(nombre, contenido)
+        import_word.completar(db, tenant_id, filas, documento)
+        formato = "docx"
+    else:
+        formato, filas = leer_archivo(nombre, contenido)
     a = analizar(db, tenant_id, filas)
     lote = LoteImportacion(
         tenant_id=tenant_id,
@@ -438,7 +448,7 @@ def crear_vista_previa(
         estado="vista_previa",
         filas=a.filas,
         errores=a.errores,
-        resumen=a.resumen,
+        resumen={**a.resumen, "documento": documento} if documento else a.resumen,
         creado_por=usuario,
     )
     db.add(lote)
