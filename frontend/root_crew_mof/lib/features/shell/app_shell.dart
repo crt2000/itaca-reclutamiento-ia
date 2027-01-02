@@ -27,6 +27,7 @@ class Destino {
     required this.icono,
     required this.iconoActivo,
     required this.construir,
+    this.recargarAlVolver = false,
   });
 
   final Modulo modulo;
@@ -34,6 +35,11 @@ class Destino {
   final IconData icono;
   final IconData iconoActivo;
   final WidgetBuilder construir;
+
+  /// La sección se vuelve a crear (y a leer de la API) cada vez que se entra
+  /// desde otra. Para vistas que muestran lo que cambia en otras secciones
+  /// (organigrama, historial) y no tienen estado del usuario que conservar.
+  final bool recargarAlVolver;
 }
 
 /// Opciones del menú que puede ver [rol], en orden.
@@ -63,6 +69,8 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Organigrama',
       icono: Icons.account_tree_outlined,
       iconoActivo: Icons.account_tree,
+      // Después de importar o editar puestos, el árbol debe mostrar lo nuevo.
+      recargarAlVolver: true,
       construir: (_) => OrganigramaSeccion(
         repositorio: s.organigrama,
         sesion: sesion,
@@ -101,6 +109,7 @@ List<Destino> destinosPara(Rol rol, ServiciosSesion s, Sesion sesion, {required 
       etiqueta: 'Historial',
       icono: Icons.history_outlined,
       iconoActivo: Icons.history,
+      recargarAlVolver: true,
       construir: (_) => AuditoriaPage(repositorio: s.auditoria, modoEjemplo: modoEjemplo),
     ),
     Destino(
@@ -231,6 +240,10 @@ class _AppShellState extends State<AppShell> {
       return;
     }
     setState(() {
+      // Una clave nueva descarta la pantalla anterior: se construye de nuevo con datos frescos.
+      if (_destinos[i].recargarAlVolver && _visitados.contains(i)) {
+        _navegadores[i] = GlobalKey<NavigatorState>();
+      }
       _actual = i;
       _visitados.add(i);
     });
