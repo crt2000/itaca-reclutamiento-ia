@@ -1,0 +1,37 @@
+digraph ER {
+  graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.25, ranksep=0.8, labelloc=t, label="HUB ÍTACA | MODELO RELACIONAL MULTIEMPRESA\nEntregas 1 y 2 · auth_tenant / auditoría", fontsize=24, fontname="DejaVu Sans"];
+  node [shape=record, fontname="DejaVu Sans", fontsize=10, style="filled", fillcolor="#F5F8FC", color="#42617D", penwidth=1.1];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#596D80", arrowsize=0.7, dir=forward];
+  subgraph cluster_global { label="CATÁLOGOS GLOBALES"; color="#A7B7C8"; style="rounded";
+    roles [label="{roles|PK codigo}"];
+    permissions [label="{permissions|PK codigo}"];
+    rp [label="{role_permissions|PK/FK rol\lPK/FK permiso\l}"];
+    base [label="{configuracion_base|PK clave\lvalor JSON · version\l}"];
+    roles -> rp [label="1 : N"]; permissions -> rp [label="1 : N"];
+  }
+  tenants [label="{tenants|PK id UUID\lnombre · ruc UQ\lactiva · interna\lcreated_at · updated_at\l}",fillcolor="#D8E9F4",penwidth=2];
+  subgraph cluster_auth {label="IDENTIDAD Y CONFIGURACIÓN POR EMPRESA";color="#92B6AD";style="rounded";
+    users [label="{users|PK id UUID\lFK tenant_id\lUQ (tenant_id,id)\lemail UQ · password_hash\lFK rol · unidad_id*\lnombre · activo · ultimo_acceso\l}",fillcolor="#E4F1EC"];
+    lic [label="{licencias|PK/FK tenant_id\lplan · max_usuarios\linicio · fin\l}"];
+    sessions [label="{auth_sessions|PK id UUID\lFK tenant_id · user_id*\lrefresh_hash · generation\lexpires_at · revoked_at\l}"];
+    inv [label="{auth_invitaciones|PK token_hash\lFK tenant_id · user_id*\lexpires_at · used_at\l}"];
+    cons [label="{consentimientos|PK id UUID\lFK tenant_id · user_id*\lfinalidad · version\laceptado · fecha\l}"];
+    cfg [label="{configuracion_tenant|PK/FK tenant_id\lPK/FK clave\lvalor JSON\l}"];
+    cfgp [label="{configuracion_puesto|PK/FK tenant_id\lPK/FK puesto_id*\lPK/FK clave\lvalor JSON\l}"];
+    users -> sessions [label="1 : N"]; users -> inv [label="1 : N"]; users -> cons [label="1 : N"];
+  }
+  subgraph cluster_org {label="ORG_MOF EXISTENTE (RESUMIDO)";color="#A7B7C8";style="rounded";
+    areas [label="{org_areas|PK id INT\lFK tenant_id\lUQ (tenant_id,id)\larea_padre_id* · tipo\l}"];
+    puestos [label="{org_puestos|PK id INT\lFK tenant_id\lUQ (tenant_id,id)\larea_id* · reporta_a_puesto_id*\l}"];
+    resto [label="{Otras tablas org_mof|org_puesto_mof\lorg_procesos_mapro\lorg_puesto_procesos\lorg_import_lotes\lTodas: FK tenant_id\l}"];
+    areas -> puestos [label="1 : N"]; puestos -> resto [label="MOF y vínculos",style=dashed];
+  }
+  subgraph cluster_audit {label="ENTREGA 2 | GOBERNANZA";color="#C5A86A";style="rounded";
+    audit [label="{org_auditoria|PK id UUID\lFK tenant_id · user_id*\lusuario_nombre · fecha\laccion · entidad · entidad_id\lcampo · valor_anterior · valor_nuevo\lunidad_id (histórico)\l}",fillcolor="#FFF6DD"];
+    valid [label="{org_validaciones|PK/FK tenant_id\lPK/FK unidad_id*\lestado · revision\lvalidado_por* · validado_en\l}",fillcolor="#FFF6DD"];
+  }
+  tenants -> users [label="1 : N"]; tenants -> lic [label="1 : 0..1"]; tenants -> cfg [label="1 : N"]; tenants -> cfgp [label="1 : N"]; tenants -> areas [label="1 : N"]; tenants -> puestos [label="1 : N"]; tenants -> resto [style=dashed];
+  roles -> users [label="1 : N"]; base -> cfg [label="1 : N"]; base -> cfgp [label="1 : N"]; puestos -> cfgp [label="1 : N"];
+  areas -> users [label="unidad opcional",style=dashed]; users -> audit [label="1 : N"]; areas -> valid [label="1 : 0..1"]; users -> valid [label="validador opcional",style=dashed]; tenants -> audit [style=dashed]; tenants -> valid [style=dashed];
+  legend [shape=note, fillcolor="#FFFFFF", label="PK: primaria · FK: foránea · UQ: única\n* FK compuesta con tenant_id.\nTodas las tablas empresariales (incluidas sesiones, invitaciones,\nconsentimientos, auditoría y validaciones) referencian tenants.id.\nCatálogos globales sin tenant_id por diseño.\nNo se muestran todas las columnas de timestamps ni índices."];
+}

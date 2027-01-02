@@ -1,0 +1,177 @@
+<section class="portada">
+  <div class="eq">Root Crew Code · Reto 8 · ItacaHackTeam</div>
+  <h1>Gestión de procesos</h1>
+  <div class="sub">Cómo recluta hoy el ecosistema (AS-IS), cómo lo hará la plataforma (TO-BE) y el detalle de cada subproceso, con responsables e indicadores.</div>
+  <div class="meta">{{FECHA}} · Semana {{SEMANA}} de 12</div>
+</section>
+
+<section class="horizontal">
+<h1>Mapa de procesos</h1>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  subgraph E["Estratégicos"]
+    direction LR
+    E1[Gobierno del ecosistema<br/>empresas, licencias, permisos] ~~~ E2[Política de selección de GDH<br/>criterios y configuración base]
+  end
+  subgraph M["Misionales: del organigrama a la terna"]
+    direction LR
+    M1[1 Arquitectura<br/>organizacional] --> M2[2 Solicitud<br/>de personal] --> M3[3 Convocatoria] --> M4[4 Postulación] --> M5[5 Filtro y<br/>revisión GDH] --> M6[6 Informe<br/>y terna]
+  end
+  subgraph A["De apoyo"]
+    direction LR
+    A1[Gestión de usuarios<br/>y accesos] ~~~ A2[Auditoría y<br/>trazabilidad] ~~~ A3[Protección de<br/>datos personales] ~~~ A4[Indicadores<br/>del proceso]
+  end
+  E --> M
+  M ~~~ A
+</pre><div class="pie">Los estratégicos orientan a los misionales; los de apoyo los sostienen.</div></div>
+</section>
+
+<h1 class="salto">1. Proceso actual (AS-IS)</h1>
+<p>Según el reto: el proceso es mayormente manual, no está estandarizado entre empresas y la decisión se toma con información dispersa.</p>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  subgraph GE["Gerente"]
+    a1([Necesita personal]) --> a2[Pide apoyo a GDH<br/>por mensaje o reunión]
+    a9[Entrevista a 7–10 personas<br/>sin filtro previo] --> a10[Compara con notas sueltas<br/>y memoria] --> a11([Elige])
+  end
+  subgraph GD["GDH"]
+    a3[Redacta la convocatoria<br/>desde cero] --> a4[Publica en redes<br/>y bolsas] --> a6[Revisa CV uno por uno<br/>sin criterio común] --> a7[Coordina entrevistas] --> a8[Arma la terna]
+  end
+  subgraph PO["Postulante"]
+    a5[Envía CV por correo<br/>o mensaje] --> a5b[No sabe en qué<br/>etapa está]
+  end
+  a2 --> a3
+  a4 --> a5
+  a5 --> a6
+  a8 --> a9
+</pre></div>
+<table>
+<tr><th style="width:32%">Problema</th><th>Consecuencia</th><th style="width:30%">Cómo lo resuelve la plataforma</th></tr>
+<tr><td>Perfiles de puesto desordenados o sin conectar</td><td>Cada convocatoria se arma desde cero</td><td>Organigrama y MOF validados; la solicitud carga el perfil</td></tr>
+<tr><td>CV revisados a mano, sin criterio común</td><td>Mucho tiempo de GDH y resultados no comparables</td><td>Pre-filtro con rúbrica igual para todos y su porqué</td></tr>
+<tr><td>Gerentes entrevistan a 7–10 personas</td><td>Tiempo gerencial perdido</td><td>Panel comparativo y terna sustentada</td></tr>
+<tr><td>Decisiones con notas sueltas</td><td>Difícil de sustentar y auditar</td><td>Informe por candidato y auditoría de cada decisión</td></tr>
+<tr><td>Postulante sin información</td><td>Mala experiencia y abandono</td><td>Seguimiento con código y avisos de estado</td></tr>
+</table>
+
+<h1 class="salto">2. Proceso propuesto (TO-BE)</h1>
+<h2>Parte A · De la necesidad a la convocatoria publicada</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  subgraph GE["Gerente"]
+    b1([Necesita personal]) --> b2[Solicita personal<br/>desde su organigrama]
+  end
+  subgraph SI["Plataforma"]
+    b3[Carga el perfil MOF<br/>y guarda su versión]
+    b5[Genera la convocatoria<br/>con IA]
+  end
+  subgraph GD["GDH"]
+    b4{¿Aprueba la<br/>solicitud?}
+    b4b[Observa con<br/>comentario]
+    b6[Revisa y edita<br/>la convocatoria] --> b7([Publica por canal])
+  end
+  b2 --> b3 --> b4
+  b4 -- No --> b4b --> b2
+  b4 -- Sí --> b5 --> b6
+</pre></div>
+
+<h2 class="salto">Parte B · De la postulación a la decisión</h2>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  subgraph PO["Postulante"]
+    b8[Postula desde el celular<br/>CV + preguntas + consentimiento]
+    b18[Consulta su estado<br/>con el código]
+  end
+  subgraph SI["Plataforma"]
+    b9[Lee el CV y aplica<br/>la rúbrica del puesto] --> b10[Calcula puntaje<br/>explicable]
+    b17[Genera informe<br/>e indicadores]
+  end
+  subgraph GD["GDH"]
+    b11[Revisa cada candidato<br/>con puntaje y porqué] --> b12{¿Pasa?}
+    b12 -- Sí --> b13[Preselecciona]
+    b12 -- No --> b12b[No continúa<br/>con comentario]
+  end
+  subgraph GE["Gerente"]
+    b14[Compara candidatos<br/>lado a lado] --> b15[Elige a quiénes<br/>entrevistar] --> b16([Decide la contratación])
+  end
+  b8 --> b9
+  b10 --> b11
+  b13 --> b17 --> b14
+  b12b --> b18
+  b13 --> b18
+</pre><div class="pie">La plataforma ordena y explica; GDH y el gerente deciden.</div></div>
+
+<h1 class="salto">3. Subproceso: arquitectura organizacional</h1>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  s1([Inicio]) --> s2{¿Tiene organigrama<br/>en Excel o Word?}
+  s2 -- Sí --> s3[GDH o Admin importa<br/>con la plantilla] --> s4{¿Vista previa<br/>con errores?}
+  s4 -- Sí --> s5[Corrige el archivo] --> s3
+  s4 -- No --> s6[Confirma la carga<br/>todo o nada]
+  s2 -- No --> s7[Registra áreas y puestos<br/>en la app]
+  s6 & s7 --> s8[Completa la ficha MOF<br/>de cada puesto]
+  s8 --> s9[Gerente revisa su unidad] --> s10{¿Correcto?}
+  s10 -- No --> s11[GDH ajusta] --> s9
+  s10 -- Sí --> s12[Gerente valida<br/>queda quién y cuándo] --> s13([Organigrama validado])
+  s12 -. cambio posterior .-> s14[Vuelve a borrador<br/>y queda en el historial] -.-> s9
+</pre></div>
+
+<h1 class="salto">4. Subproceso: solicitud y convocatoria</h1>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  r1([Gerente necesita personal]) --> r2{¿El puesto existe<br/>y está validado?}
+  r2 -- No --> r3[Pedir a GDH crear o<br/>actualizar el puesto] --> r2
+  r2 -- Sí --> r4[Completa motivo,<br/>cantidad y fecha] --> r5[Envía]
+  r5 --> r6{GDH: ¿procede?}
+  r6 -- Observa --> r4
+  r6 -- Aprueba --> r7[Plataforma genera textos<br/>para redes y bolsa]
+  r7 --> r8[GDH edita, agrega<br/>preguntas del puesto] --> r9{¿Lista?}
+  r9 -- No --> r8
+  r9 -- Sí --> r10[Publica: enlace por canal<br/>y pieza gráfica] --> r11([Convocatoria abierta])
+</pre></div>
+
+<h1 class="salto">5. Subproceso: postulación, filtro y terna</h1>
+<div class="diagrama"><pre class="mermaid">
+flowchart TB
+  p1([Postulante abre el enlace]) --> p2[Lee la oferta] --> p3[Datos, CV y respuestas]
+  p3 --> p4{¿Acepta el<br/>consentimiento?}
+  p4 -- No --> p5([No se registra la postulación])
+  p4 -- Sí --> p6[Recibe código<br/>de seguimiento]
+  p6 --> p7[Plataforma evalúa<br/>con la rúbrica]
+  p7 --> p8[GDH revisa con<br/>el porqué del puntaje]
+  p8 --> p9{¿Pasa?}
+  p9 -- No --> p10[No continúa<br/>comentario obligatorio]
+  p9 -- Sí --> p11[Preseleccionado]
+  p11 --> p12[Gerente compara en el panel<br/>con informe y CV]
+  p12 --> p13[Elige entrevistados<br/>= terna]
+  p13 --> p14([Entrevista y decisión humana])
+  p10 & p11 & p13 --> p15[Postulante ve<br/>su estado actualizado]
+</pre></div>
+
+<h1 class="salto">6. Responsables por actividad (RACI)</h1>
+<p><b>R</b> realiza · <b>A</b> aprueba y responde · <b>C</b> es consultado · <b>I</b> es informado.</p>
+<table>
+<tr><th style="width:34%">Actividad</th><th>Superadmin</th><th>Admin empresa</th><th>Gerente</th><th>GDH</th><th>Postulante</th><th>Plataforma</th></tr>
+<tr><td>Crear empresa y licencia</td><td>R/A</td><td>I</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Gestionar usuarios y roles</td><td></td><td>R/A</td><td>I</td><td>I</td><td></td><td></td></tr>
+<tr><td>Registrar o importar organigrama y MOF</td><td></td><td>R</td><td>C</td><td>R</td><td></td><td>R (valida archivo)</td></tr>
+<tr><td>Validar organigrama</td><td></td><td>I</td><td>R/A</td><td>C</td><td></td><td>R (registra)</td></tr>
+<tr><td>Solicitar personal</td><td></td><td></td><td>R</td><td>A</td><td></td><td>R (carga perfil)</td></tr>
+<tr><td>Generar y publicar convocatoria</td><td></td><td></td><td>I</td><td>R/A</td><td></td><td>R (borrador)</td></tr>
+<tr><td>Postular</td><td></td><td></td><td></td><td>I</td><td>R</td><td>R (registra)</td></tr>
+<tr><td>Pre-filtro con puntaje</td><td></td><td></td><td></td><td>C</td><td></td><td>R</td></tr>
+<tr><td>Decidir si el candidato continúa</td><td></td><td></td><td>I</td><td>R/A</td><td>I</td><td></td></tr>
+<tr><td>Elegir entrevistados (terna)</td><td></td><td></td><td>R/A</td><td>C</td><td>I</td><td>R (informe)</td></tr>
+<tr><td>Decidir contratación</td><td></td><td></td><td>R/A</td><td>C</td><td>I</td><td></td></tr>
+</table>
+
+<h1>7. Indicadores del proceso</h1>
+<table>
+<tr><th style="width:28%">Indicador</th><th>Cómo se calcula</th><th style="width:22%">Para qué sirve</th></tr>
+<tr><td>Postulantes por convocatoria</td><td>Postulaciones recibidas por convocatoria publicada</td><td>Medir alcance</td></tr>
+<tr><td>Tiempo hasta la terna</td><td>Días entre la aprobación de la solicitud y la elección de entrevistados</td><td>Medir eficiencia (meta del reto)</td></tr>
+<tr><td>Fuentes con mejores candidatos</td><td>% de preseleccionados por fuente (enlace con <code>?f=</code>)</td><td>Decidir dónde publicar</td></tr>
+<tr><td>Entrevistas por contratación</td><td>Entrevistados / contratados</td><td>Bajar de 7–10 a la terna</td></tr>
+<tr><td>Coincidencia IA – GDH</td><td>% de candidatos donde la decisión de GDH coincide con el orden de la rúbrica</td><td>Calibrar y detectar sesgo</td></tr>
+<tr><td>Abandono de postulación</td><td>Formularios iniciados que no se envían</td><td>Mejorar la experiencia móvil</td></tr>
+</table>

@@ -1,0 +1,46 @@
+{
+  "_nota": "DATOS DE EJEMPLO de la segunda empresa (Andina Retail) para demostrar el aislamiento entre empresas. Mismo formato que org_mof_mock.json.",
+  "areas": [
+    {"id": 1, "nombre": "Tiendas", "codigo": "TDA", "tipo": "unidad_negocio", "descripcion": "Red de tiendas físicas.", "area_padre_id": null, "activo": true, "created_at": "2026-12-02T14:00:00Z", "updated_at": "2026-12-02T14:00:00Z"},
+    {"id": 2, "nombre": "Tiendas Lima", "codigo": "TDA-LIM", "tipo": "area", "descripcion": "Tiendas de Lima Metropolitana.", "area_padre_id": 1, "activo": true, "created_at": "2026-12-02T14:00:00Z", "updated_at": "2026-12-02T14:00:00Z"}
+  ],
+  "procesos": [
+    {"id": 1, "codigo": "MAP-TDA-01", "nombre": "Apertura y cierre de tienda", "descripcion": "Rutina diaria de apertura, arqueo y cierre.", "created_at": "2026-12-02T14:00:00Z", "updated_at": "2026-12-02T14:00:00Z"}
+  ],
+  "puestos": [
+    {
+      "id": 1, "codigo": "P0001", "nombre": "Jefe de Tienda", "area_id": 1, "reporta_a_puesto_id": null, "estado": "activo",
+      "created_at": "2026-12-02T14:10:00Z", "updated_at": "2026-12-02T14:10:00Z",
+      "mof": {
+        "mision": "Asegurar la operación y las ventas de la tienda.",
+        "funciones_principales": ["Planificar turnos del personal", "Controlar inventario y caja"],
+        "responsabilidades": ["Cumplimiento de la meta de ventas"],
+        "competencias_blandas": ["Liderazgo", "Orientación a resultados"],
+        "requisitos_minimos": ["Técnico en Administración", "2 años en retail"],
+        "requisitos_deseables": ["Bachiller en Administración"],
+        "version": 1, "updated_at": "2026-12-02T14:10:00Z"
+      },
+      "procesos": [{"proceso_id": 1, "rol": "responsable"}]
+    },
+    {
+      "id": 2, "codigo": "P0002", "nombre": "Vendedor de Piso", "area_id": 2, "reporta_a_puesto_id": 1, "estado": "activo",
+      "created_at": "2026-12-02T14:20:00Z", "updated_at": "2026-12-03T09:30:00Z",
+      "mof": {
+        "mision": "Atender y asesorar a los clientes en tienda.",
+        "funciones_principales": ["Atender a los clientes", "Reponer productos en exhibición"],
+        "responsabilidades": ["Orden de su zona asignada"],
+        "competencias_blandas": ["Empatía", "Comunicación efectiva"],
+        "requisitos_minimos": ["Secundaria completa"],
+        "requisitos_deseables": ["Experiencia en ventas"],
+        "version": 1, "updated_at": "2026-12-03T09:30:00Z"
+      },
+      "procesos": [{"proceso_id": 1, "rol": "participa"}]
+    },
+    {
+      "id": 3, "codigo": "P0003", "nombre": "Cajero", "area_id": 2, "reporta_a_puesto_id": 1, "estado": "activo",
+      "created_at": "2026-12-02T14:25:00Z", "updated_at": "2026-12-02T14:25:00Z",
+      "mof": null,
+      "procesos": []
+    }
+  ]
+}

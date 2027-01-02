@@ -1,0 +1,26 @@
+{
+  "tenant_id": "demo-001",
+  "estado": "borrador",
+  "validado_por": null,
+  "validado_en": null,
+  "nodos": [
+    {"id": "a1", "tipo": "area", "nombre": "Gerencia General", "padre_id": null},
+    {"id": "p1", "tipo": "puesto", "nombre": "Gerente General", "padre_id": "a1"},
+    {"id": "a2", "tipo": "area", "nombre": "Marketing", "padre_id": "p1"},
+    {"id": "p2", "tipo": "puesto", "nombre": "Jefe de Marketing", "padre_id": "a2"},
+    {"id": "p3", "tipo": "puesto", "nombre": "Analista de Contenidos", "padre_id": "p2"},
+    {"id": "p4", "tipo": "puesto", "nombre": "Community Manager", "padre_id": "p2"},
+    {"id": "p5", "tipo": "puesto", "nombre": "Diseñador Gráfico", "padre_id": "p2"},
+    {"id": "a3", "tipo": "area", "nombre": "Conversemos", "padre_id": "p1"},
+    {"id": "p6", "tipo": "puesto", "nombre": "Jefe de Conversemos", "padre_id": "a3"},
+    {"id": "p7", "tipo": "puesto", "nombre": "Coordinador de Atención", "padre_id": "p6"},
+    {"id": "p8", "tipo": "puesto", "nombre": "Agente de Atención", "padre_id": "p7"},
+    {"id": "p9", "tipo": "puesto", "nombre": "Agente de Soporte", "padre_id": "p7"},
+    {"id": "a4", "tipo": "area", "nombre": "Gestión del Talento (GDH)", "padre_id": "p1"},
+    {"id": "p10", "tipo": "puesto", "nombre": "Jefe de GDH", "padre_id": "a4"},
+    {"id": "p11", "tipo": "puesto", "nombre": "Analista de Selección", "padre_id": "p10"},
+    {"id": "p12", "tipo": "puesto", "nombre": "Analista de Capacitación", "padre_id": "p10"},
+    {"id": "a5", "tipo": "area", "nombre": "Administración y Finanzas", "padre_id": "p1"},
+    {"id": "p13", "tipo": "puesto", "nombre": "Contador", "padre_id": "a5"}
+  ]
+}

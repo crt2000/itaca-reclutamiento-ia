@@ -478,6 +478,8 @@ def confirmar_lote(db: Session, tenant_id: uuid.UUID, lote_id: uuid.UUID) -> dic
         lote.estado = "confirmado"
         lote.confirmado_at = utcnow()
         lote.resumen = a.resumen
+        from app.modules.auth_tenant.audit import before_commit
+        before_commit(db, import_name=lote.archivo_nombre)
         db.commit()  # todo o nada
     except Exception:
         db.rollback()

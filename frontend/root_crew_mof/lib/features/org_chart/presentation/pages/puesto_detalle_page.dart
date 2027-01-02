@@ -15,6 +15,7 @@ class PuestoDetallePage extends StatefulWidget {
     required this.repositorio,
     required this.puestoId,
     this.embebido = false,
+    this.puedeEditar = true,
     this.onEditar,
     this.onEliminado,
   });
@@ -22,6 +23,9 @@ class PuestoDetallePage extends StatefulWidget {
   final OrgChartRepository repositorio;
   final int puestoId;
   final bool embebido;
+
+  /// false: solo consulta (Gerente de Unidad). Oculta editar y eliminar.
+  final bool puedeEditar;
 
   /// En modo embebido, la página padre abre el formulario.
   final VoidCallback? onEditar;
@@ -132,16 +136,18 @@ class _PuestoDetallePageState extends State<PuestoDetallePage> {
     }
 
     final acciones = <Widget>[
-      IconButton(
-        tooltip: 'Editar',
-        icon: const Icon(Icons.edit_outlined),
-        onPressed: _puesto == null ? null : _editar,
-      ),
-      IconButton(
-        tooltip: 'Eliminar',
-        icon: const Icon(Icons.delete_outline),
-        onPressed: _puesto == null ? null : _eliminar,
-      ),
+      if (widget.puedeEditar) ...[
+        IconButton(
+          tooltip: 'Editar',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: _puesto == null ? null : _editar,
+        ),
+        IconButton(
+          tooltip: 'Eliminar',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: _puesto == null ? null : _eliminar,
+        ),
+      ],
     ];
 
     if (widget.embebido) {

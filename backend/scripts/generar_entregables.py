@@ -10,6 +10,9 @@
 - docs/org_mof/ejemplos.json            : request/response reales usados en CONTRATO_API.md
 """
 import json
+import secrets
+import uuid
+from datetime import date, timedelta
 import sys
 from pathlib import Path
 
@@ -26,6 +29,9 @@ from app.core.db import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modules.org_mof import import_export as ie  # noqa: E402
 from app.seed import sembrar  # noqa: E402
+from app.modules.auth_tenant.models import Tenant, User, License
+from app.modules.auth_tenant.rbac import seed_catalog
+from app.modules.auth_tenant.security import hash_password
 
 ENTREGAS = RAIZ / "entregas"
 DOCS = RAIZ / "docs" / "org_mof"
@@ -51,9 +57,25 @@ def _cliente():
             db.close()
 
     app.dependency_overrides[get_db] = _get_db
+    # Solo datos y claves efímeras en memoria; nunca utiliza usuarios reales.
+    settings.jwt_secret = secrets.token_urlsafe(48)
+    password = secrets.token_urlsafe(24)
     with S() as db:
+        seed_catalog(db)
+        today = date.today()
+        for tenant_id, email in ((settings.dev_tenant_id, "a@generador.test"), (uuid.UUID("22222222-2222-2222-2222-222222222222"), "b@generador.test")):
+            db.add(Tenant(id=tenant_id, nombre=email)); db.flush()
+            db.add(License(tenant_id=tenant_id, plan="empresarial", max_usuarios=100,
+                           inicio=today-timedelta(days=1), fin=today+timedelta(days=30)))
+            db.add(User(tenant_id=tenant_id, nombre=email, email=email, rol="admin_empresa", password_hash=hash_password(password)))
+        db.commit()
         sembrar(db, settings.dev_tenant_id)
-    return TestClient(app)
+    c = TestClient(app)
+    def login(email):
+        r = c.post("/api/v1/auth/login", json={"email": email, "password": password})
+        r.raise_for_status()
+        return {"Authorization": "Bearer " + r.json()["access_token"]}
+    return c, login("a@generador.test"), login("b@generador.test")
 
 
 # ------------------------------------------------------------------ archivo de prueba (Sem. 5)
@@ -101,8 +123,7 @@ def _con_errores() -> list[list[str]]:
 
 
 def main() -> None:
-    c = _cliente()
-    T = {"X-Tenant-ID": str(settings.dev_tenant_id)}
+    c, T, B = _cliente()
     ejemplos: dict = {}
 
     def guardar(nombre, metodo, ruta, r, body=None):
@@ -160,8 +181,8 @@ def main() -> None:
     r = c.post(f"{A}/puestos", json=body, headers=T); guardar("error_validacion", "POST", f"{A}/puestos", r, body)
     body = {"nombre": "X", "codigo": "GTH-001", "area_id": rrhh}
     r = c.post(f"{A}/puestos", json=body, headers=T); guardar("error_codigo_duplicado", "POST", f"{A}/puestos", r, body)
-    r = c.get(f"{A}/puestos/{jefe}", headers={"X-Tenant-ID": "22222222-2222-2222-2222-222222222222"})
-    guardar("error_otra_empresa", "GET", f"{A}/puestos/{{id}}  (con X-Tenant-ID de otra empresa)", r)
+    r = c.get(f"{A}/puestos/{jefe}", headers=B)
+    guardar("error_otra_empresa", "GET", f"{A}/puestos/{{id}}  (con Bearer de otra empresa)", r)
     r = c.get(f"{A}/organigrama", headers=T)
     arbol = r.json()
     for nodo in arbol:  # recortar para el ejemplo
@@ -217,7 +238,7 @@ def postman(ejemplos: dict) -> dict:
             "name": nombre,
             "request": {
                 "method": metodo,
-                "header": [{"key": "X-Tenant-ID", "value": "{{tenant_id}}"}],
+                "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
                 "url": {"raw": "{{base_url}}" + ruta, "host": ["{{base_url}}"], "path": [p for p in ruta.split("?")[0].split("/") if p],
                         "query": [{"key": k, "value": v} for k, v in (q.split("=") for q in ruta.split("?")[1].split("&"))] if "?" in ruta else []},
             },
@@ -242,13 +263,13 @@ def postman(ejemplos: dict) -> dict:
     return {
         "info": {
             "name": "HUB Ítaca · org_mof (Dandy)",
-            "description": "Ejecutar en orden con 'Run collection'. Crea un área, un puesto con su ficha MOF y lo consulta de vuelta.",
+            "description": "Obtener dos access tokens mediante /api/v1/auth/login y configurar access_token y otro_access_token localmente, sin exportarlos. Ejecutar en orden con 'Run collection'. Crea un área, un puesto con su ficha MOF y lo consulta de vuelta.",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "variable": [
             {"key": "base_url", "value": "http://localhost:8000"},
-            {"key": "tenant_id", "value": str(settings.dev_tenant_id)},
-            {"key": "otro_tenant_id", "value": "22222222-2222-2222-2222-222222222222"},
+            {"key": "access_token", "value": ""},
+            {"key": "otro_access_token", "value": ""},
             {"key": "area_id", "value": ""}, {"key": "subarea_id", "value": ""}, {"key": "puesto_id", "value": ""},
             {"key": "subordinado_id", "value": ""}, {"key": "proceso_id", "value": ""}, {"key": "lote_id", "value": ""},
         ],
@@ -282,7 +303,7 @@ def postman(ejemplos: dict) -> dict:
                 req("Nombre vacío → 422", "POST", f"{A}/puestos", {"nombre": "", "area_id": "{{area_id}}"}, guarda(None, 422)),
                 req("Eliminar puesto con subordinados → 409", "DELETE", f"{A}/puestos/{{{{puesto_id}}}}", tests=guarda(None, 409)),
                 {**req("Otra empresa no ve el puesto → 404", "GET", f"{A}/puestos/{{{{puesto_id}}}}", tests=guarda(None, 404)),
-                 "request": {**req("x", "GET", f"{A}/puestos/{{{{puesto_id}}}}")["request"], "header": [{"key": "X-Tenant-ID", "value": "{{otro_tenant_id}}"}]}},
+                 "request": {**req("x", "GET", f"{A}/puestos/{{{{puesto_id}}}}")["request"], "header": [{"key": "Authorization", "value": "Bearer {{otro_access_token}}"}]}},
             ]},
             {"name": "5. Importación y exportación", "item": [
                 req("Descargar plantilla", "GET", f"{A}/importacion/plantilla?formato=xlsx", tests=guarda(None, 200)),

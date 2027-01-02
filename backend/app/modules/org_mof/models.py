@@ -13,6 +13,7 @@ from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Integer,
     String,
@@ -44,7 +45,7 @@ class Area(TimestampMixin, Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     nombre: Mapped[str] = mapped_column(String(150), nullable=False)
     codigo: Mapped[str | None] = mapped_column(String(30))
     tipo: Mapped[str] = mapped_column(String(30), nullable=False, default="area")
@@ -71,7 +72,7 @@ class Puesto(TimestampMixin, Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     codigo: Mapped[str] = mapped_column(String(30), nullable=False)
     nombre: Mapped[str] = mapped_column(String(150), nullable=False)
     area_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
@@ -93,7 +94,7 @@ class PuestoMOF(Base):
     )
 
     puesto_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     mision: Mapped[str | None] = mapped_column(Text)
     funciones_principales: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     responsabilidades: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
@@ -116,7 +117,7 @@ class ProcesoMapro(TimestampMixin, Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     codigo: Mapped[str] = mapped_column(String(30), nullable=False)
     nombre: Mapped[str] = mapped_column(String(200), nullable=False)
     descripcion: Mapped[str | None] = mapped_column(Text)
@@ -143,7 +144,7 @@ class PuestoProceso(Base):
 
     puesto_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     proceso_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     rol: Mapped[str] = mapped_column(String(20), nullable=False, default="participa")
 
 
@@ -153,7 +154,7 @@ class LoteImportacion(Base):
     __tablename__ = "org_import_lotes"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True, nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tenants.id", name="fk_" + __tablename__ + "_tenant"), index=True, nullable=False)
     archivo_nombre: Mapped[str] = mapped_column(String(255), nullable=False)
     formato: Mapped[str] = mapped_column(String(10), nullable=False)
     # vista_previa | confirmado | rechazado
